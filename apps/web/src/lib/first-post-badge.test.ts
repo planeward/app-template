@@ -12,6 +12,7 @@ import {
 import {
   awardFirstPostBadge,
   FIRST_POST_BADGE,
+  FIRST_POST_NOTIFICATION_HREF,
   type BadgeApi,
   type FirstPostRecord,
   type FirstPostStore,
@@ -38,9 +39,25 @@ function createFakeStore() {
   return { store, rows };
 }
 
-function createFakeApi({ failAward = 0, missingScope = false } = {}) {
-  const calls = { upserts: 0, awards: [] as string[] };
+function createFakeApi({
+  failAward = 0,
+  failNotify = 0,
+  missingScope = false,
+  missingNotifyScope = false,
+} = {}) {
+  const calls = {
+    upserts: 0,
+    awards: [] as string[],
+    sendKeys: [] as (string | undefined)[],
+    notifications: [] as {
+      memberIds: string[];
+      body: string;
+      href: string;
+      key?: string;
+    }[],
+  };
   let awardFailures = failAward;
+  let notifyFailures = failNotify;
   const badge: CommunityBadge = {
     id: "badge_1",
     appId: "app_1",
@@ -54,6 +71,28 @@ function createFakeApi({ failAward = 0, missingScope = false } = {}) {
   };
   const api: BadgeApi = {
     community: {
+      notifications: {
+        async send(input) {
+          calls.sendKeys.push(input.key);
+          if (missingNotifyScope) {
+            throw new PlanewardApiError(
+              403,
+              "Missing scope",
+              "COMMUNITY_NOTIFICATIONS_WRITE"
+            );
+          }
+          if (notifyFailures > 0) {
+            notifyFailures -= 1;
+            throw new PlanewardApiError(503, "Unavailable");
+          }
+          // The award has already happened by the time we notify.
+          assert.equal(calls.awards.length > 0, true);
+          calls.notifications.push(input);
+          return {
+            data: { accepted: [...input.memberIds], skipped: [] },
+          };
+        },
+      },
       badges: {
         async upsert(input) {
           calls.upserts += 1;
@@ -126,6 +165,18 @@ describe("awardFirstPostBadge", () => {
 
     assert.deepEqual(calls.awards, ["cm_1:badge_1"]);
     assert.equal(calls.upserts, 1);
+    assert.deepEqual(calls.notifications, [
+      {
+        memberIds: ["cm_1"],
+        body: "You earned the First post badge. Welcome to the conversation!",
+        href: "/experience?celebrate=first-post",
+        key: "first-post-badge",
+      },
+    ]);
+    assert.equal(
+      FIRST_POST_NOTIFICATION_HREF,
+      "/experience?celebrate=first-post"
+    );
     assert.deepEqual(
       fake.rows.get("inst_1:cm_1")?.badgeAwardedAt,
       new Date(NOW)
@@ -221,5 +272,39 @@ describe("awardFirstPostBadge", () => {
       console.warn = warn;
     }
     assert.equal(calls.awards.length, 0);
+  });
+
+  it("still completes the badge flow when the notification scope was not granted", async () => {
+    const fake = createFakeStore();
+    const { api, calls } = createFakeApi({ missingNotifyScope: true });
+    const warn = console.warn;
+    console.warn = () => undefined;
+    try {
+      await awardFirstPostBadge(messageCreated(), {
+        store: fake.store,
+        planeward: () => api,
+      });
+    } finally {
+      console.warn = warn;
+    }
+    assert.deepEqual(calls.awards, ["cm_1:badge_1"]);
+    assert.equal(calls.notifications.length, 0);
+    assert.notEqual(fake.rows.get("inst_1:cm_1")?.badgeAwardedAt, null);
+  });
+
+  it("retries a failed notification with the same key", async () => {
+    const fake = createFakeStore();
+    const { api, calls } = createFakeApi({ failNotify: 1 });
+    const deps = { store: fake.store, planeward: () => api };
+
+    await assert.rejects(awardFirstPostBadge(messageCreated(), deps), {
+      status: 503,
+    });
+    assert.equal(fake.rows.get("inst_1:cm_1")?.badgeAwardedAt, null);
+
+    await awardFirstPostBadge(messageCreated(), deps);
+    assert.deepEqual(calls.sendKeys, ["first-post-badge", "first-post-badge"]);
+    assert.equal(calls.notifications.length, 1);
+    assert.notEqual(fake.rows.get("inst_1:cm_1")?.badgeAwardedAt, null);
   });
 });

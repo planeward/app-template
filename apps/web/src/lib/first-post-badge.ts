@@ -12,6 +12,9 @@ export const FIRST_POST_BADGE: CommunityBadgeWrite = {
   description: "Posted their first message in the community.",
 };
 
+/** Where the notification opens the app: a path on the app's own origin. */
+export const FIRST_POST_NOTIFICATION_HREF = "/experience?celebrate=first-post";
+
 export type FirstPostRecord = {
   messageId: string;
   badgeAwardedAt: Date | null;
@@ -32,9 +35,14 @@ export type FirstPostStore = {
   markBadgeAwarded: (installationId: string, memberId: string) => Promise<void>;
 };
 
-/** The two API calls the example needs (`COMMUNITY_BADGES_WRITE`). */
+/**
+ * The API calls the example needs: the badge calls
+ * (`COMMUNITY_BADGES_WRITE`) and one notification
+ * (`COMMUNITY_NOTIFICATIONS_WRITE`).
+ */
 export type BadgeApi = {
   community: {
+    notifications: Pick<PlanewardClient["community"]["notifications"], "send">;
     badges: Pick<PlanewardClient["community"]["badges"], "upsert">;
     members: {
       badges: Pick<PlanewardClient["community"]["members"]["badges"], "award">;
@@ -51,9 +59,11 @@ export type FirstPostBadgeDeps = {
 /**
  * `onEvent` handler: award the "First post" badge on a member's first message.
  * Needs `COMMUNITY_MESSAGES_READ` (to receive `community.message.created`) and
- * `COMMUNITY_BADGES_WRITE`. Retry-safe: the delivery is deduped upstream, the
- * badge upsert and award are idempotent, and `badgeAwardedAt` is only set
- * after the award succeeds, so a failed attempt is finished on retry.
+ * `COMMUNITY_BADGES_WRITE`, then tells the member with one notification
+ * (`COMMUNITY_NOTIFICATIONS_WRITE`). Retry-safe: the delivery is deduped
+ * upstream, the badge upsert and award are idempotent, the notification's
+ * `key` makes a repeated send a no-op, and `badgeAwardedAt` is only set after
+ * both succeed, so a failed attempt is finished on retry.
  */
 export async function awardFirstPostBadge(
   envelope: AppWebhookEnvelope,
@@ -87,6 +97,23 @@ export async function awardFirstPostBadge(
       return;
     }
     throw error;
+  }
+  try {
+    await pw.community.notifications.send({
+      memberIds: [memberId],
+      body: "You earned the First post badge. Welcome to the conversation!",
+      href: FIRST_POST_NOTIFICATION_HREF,
+      key: "first-post-badge",
+    });
+  } catch (error) {
+    if (error instanceof PlanewardApiError && error.missingScope) {
+      // The badge is already awarded; the notification is a nice-to-have.
+      console.warn(
+        `[first-post] installation ${installationId} did not grant ${error.missingScope}; skipping the notification.`
+      );
+    } else {
+      throw error;
+    }
   }
   await store.markBadgeAwarded(installationId, memberId);
 }

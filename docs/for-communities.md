@@ -45,12 +45,13 @@ Members who can see that category now see {{APP_NAME}} in the sidebar. Staff can
 
 ## Permissions we ask for
 
-| Permission                                        | Why {{APP_NAME}} needs it                                                      |
-| ------------------------------------------------- | ------------------------------------------------------------------------------ |
-| **Community — read members**                      | {{WHY_READ_MEMBERS}} (for example: show the member list on the dashboard.)     |
-| **Community — post messages as the app**          | {{WHY_POST_MESSAGES}} (for example: post announcements to a channel you pick.) |
-| **Community — read public channels and messages** | {{WHY_READ_MESSAGES}} (for example: notice a member's first post.)             |
-| **Community — manage and award badges**           | {{WHY_AWARD_BADGES}} (for example: award a "First post" badge.)                |
+| Permission                                        | Why {{APP_NAME}} needs it                                                                                                                                                                                    |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Community — read members**                      | {{WHY_READ_MEMBERS}} (for example: show the member list on the dashboard.)                                                                                                                                   |
+| **Community — post messages as the app**          | {{WHY_POST_MESSAGES}} (for example: post announcements to a channel you pick.)                                                                                                                               |
+| **Community — read public channels and messages** | {{WHY_READ_MESSAGES}} (for example: notice a member's first post.)                                                                                                                                           |
+| **Community — manage and award badges**           | {{WHY_AWARD_BADGES}} (for example: award a "First post" badge.)                                                                                                                                              |
+| **Community — send notifications**                | {{WHY_SEND_NOTIFICATIONS}} (for example: tell a member they earned a badge.) {{APP_NAME}} sends in-app and push notifications titled with its name. Members can switch them off, and they never go by email. |
 
 You can untick a permission when installing. {{WHAT_STOPS_WORKING_WITHOUT_IT}}
 

@@ -13,7 +13,8 @@ import {
  *
  * Example: award a "First post" badge on a member's first message
  * (`community.message.created`, needs COMMUNITY_MESSAGES_READ and
- * COMMUNITY_BADGES_WRITE). `envelope.event` narrows `envelope.data`, so add
+ * COMMUNITY_BADGES_WRITE), then notify the member (COMMUNITY_NOTIFICATIONS_WRITE).
+ * `envelope.event` narrows `envelope.data`, so add
  * cases for other events, e.g. `community.membership.granted`.
  */
 export function POST(request: Request) {

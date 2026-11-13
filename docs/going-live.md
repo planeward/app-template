@@ -24,6 +24,7 @@ Hosted Planeward accepts `http://localhost` (also `127.0.0.1` and `[::1]`) Exper
      - **Community — post messages as the app** (`COMMUNITY_MESSAGES_WRITE`): "Announce as the app".
      - **Community — read public channels and messages** (`COMMUNITY_MESSAGES_READ`): `community.message.created` webhooks for the First post badge.
      - **Community — manage and award badges** (`COMMUNITY_BADGES_WRITE`): creating and awarding the First post badge.
+     - **Community — send notifications** (`COMMUNITY_NOTIFICATIONS_WRITE`): the notification that follows the First post badge.
 2. Copy the app ID, app secret and webhook secret into `apps/web/.env` (`PLANEWARD_APP_ID`, `PLANEWARD_APP_SECRET`, `PLANEWARD_WEBHOOK_SECRET`). They are shown once; rotate them from the app's menu if lost.
 3. Install it with **Install into this workspace**. Installing needs a workspace with **Community** turned on (Business plan or higher).
 4. In **Community › Apps**, add it as a channel. Members see it in the community sidebar; staff open the dashboard from **Community › Apps**.

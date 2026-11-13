@@ -35,7 +35,7 @@ pnpm dev:emulator                        # emulator on http://127.0.0.1:4600, ap
 
 - Switch the viewer (any seeded member, as member or admin), switch between Experience and Dashboard, and toggle the theme.
 - Post on the Board as a member, then as an admin use **Announce as the app** on the dashboard.
-- In **Activity**, post, react, complete a lesson, RSVP or submit a form as a member. Each sends the matching signed webhook to `/api/webhooks/planeward`; a member's first message awards the "First post" badge.
+- In **Activity**, post, react, complete a lesson, RSVP or submit a form as a member. Each sends the matching signed webhook to `/api/webhooks/planeward`; a member's first message awards the "First post" badge and sends them a notification. Click it in the emulator's bell to open `/experience?celebrate=first-post`, which shows a celebration banner.
 - Follow every API call in **Requests**. A call without its scope gets a 403 with `missingScope`, naming the scope to add to `planeward.json` (restart `pnpm dev:emulator` after editing it).
 - Follow every delivery in **Webhooks**, and **Redeliver** one.
 - From another terminal, send a single webhook: `pnpm --filter @repo/web exec planeward trigger community.message.created` (add `--member <id>` for a specific member).
@@ -66,7 +66,7 @@ For production (one app ID per deployment, public https webhooks), see [Going li
 ## Customizing
 
 - Replace the Board example (`apps/web` experience, `/api/posts`, and the `posts` table) with your feature. Keep `requireViewer` and claims-derived ids in every route.
-- The badge example awards a "First post" badge on each member's first message: the webhook route's `onEvent` narrows `community.message.created` from the SDK's typed webhook union, records the first post per installation and member in `first_posts`, then calls `community.badges.upsert` and `community.members.badges.award` ([`src/lib/first-post-badge.ts`](apps/web/src/lib/first-post-badge.ts)). Remove it with its table and scopes if you don't need it.
+- The badge example awards a "First post" badge on each member's first message: the webhook route's `onEvent` narrows `community.message.created` from the SDK's typed webhook union, records the first post per installation and member in `first_posts`, then calls `community.badges.upsert` and `community.members.badges.award`, and finally `community.notifications.send` with a `key` so a retry never notifies twice ([`src/lib/first-post-badge.ts`](apps/web/src/lib/first-post-badge.ts)). A notification's `href` is a path on your app's own origin (here `/experience?celebrate=first-post`, shown by `FirstPostBanner`); treat it as untrusted input when you render it, because anyone can craft the URL. Remove the example with its table and scopes if you don't need it.
 - Add tables in `apps/web/src/db/schema.ts`, then run `pnpm db:generate` and `pnpm db:migrate`.
 - Each app owns its database: `@repo/planeward/server` never touches it. `apps/web/src/lib/planeward.ts` passes a Drizzle store to `createPlanewardServer`, which returns `requireViewer` and `handlePlanewardWebhook`.
 - To add another app, copy `apps/web` and give it its own package name, port, Compose `name` and Postgres port, and its own Planeward app: [Adding an app](docs/adding-an-app.md).
