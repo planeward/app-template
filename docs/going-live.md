@@ -80,7 +80,7 @@ Deploy the app, then create a second Planeward app pointing at the deployed doma
 - Webhook URL: `https://<domain>/api/webhooks/planeward`
 - The scopes the app uses
 
-[Deploying to Vercel](deploying-to-vercel.md) walks through both, plus other hosts. Once it's installed, share [`for-communities.md`](for-communities.md), filled in, with the communities that install it.
+The deploy guides walk through both: [any Node host](deploying-with-node.md) (`apps/web`), [Vercel](deploying-to-vercel.md) (`apps/vercel`) or [Cloudflare Workers](deploying-to-cloudflare.md) (`apps/cloudflare`). Once it's installed, share [`for-communities.md`](for-communities.md), filled in, with the communities that install it.
 
 ### Production checklist
 

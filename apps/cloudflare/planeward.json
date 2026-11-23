@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/planeward/schema/planeward.schema.json",
+  "name": "Planeward Community App (Cloudflare)",
+  "slug": "app-template-cloudflare",
+  "experiencePath": "/experience",
+  "dashboardPath": "/dashboard",
+  "webhookPath": "/api/webhooks/planeward",
+  "scopes": [
+    "COMMUNITY_MEMBERS_READ",
+    "COMMUNITY_MESSAGES_WRITE",
+    "COMMUNITY_MESSAGES_READ",
+    "COMMUNITY_BADGES_WRITE",
+    "COMMUNITY_NOTIFICATIONS_WRITE"
+  ],
+  "dev": {
+    "command": "next dev --port 3007",
+    "url": "http://localhost:3007"
+  }
+}

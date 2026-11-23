@@ -13,7 +13,15 @@ export default defineConfig([
   ...nextVitals,
   ...nextTs,
   prettier,
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+    // OpenNext / wrangler output (apps/cloudflare)
+    ".open-next/**",
+    ".wrangler/**",
+  ]),
   {
     rules: {
       ...sharedTypeScriptRules,

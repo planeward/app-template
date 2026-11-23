@@ -6,15 +6,17 @@ A Planeward Community App is your own Next.js app that Planeward shows in an ifr
 
 ```
 apps/
-  web/                    one Planeward app (copy it to add more)
+  web/                    one Planeward app, runs on any Node host (copy it to add more)
     .env.example          this app's env; copy to .env
     compose.yml           this app's local Postgres
-    vercel.json           Vercel install and build commands
     drizzle.config.ts     drizzle-kit config; reads this app's .env
     drizzle/              generated migrations
     src/db/               Drizzle schema, client, DATABASE_URL
     src/lib/planeward.ts  binds requireViewer and webhooks to this app's database
     src/app/              setup page, /experience, /dashboard, API routes
+  vercel/                 the same app, plus vercel.json (Vercel install and build commands)
+  cloudflare/             the same app on Cloudflare Workers: wrangler.jsonc,
+                          open-next.config.ts, and a per-request getDb() in src/db/client.ts
 packages/
   planeward/              @repo/planeward: React provider and hooks, server helpers
   ui/                     @repo/ui: shadcn/ui components and the Tailwind v4 theme
@@ -27,15 +29,25 @@ The iframe handshake, token verification, webhook verification and API client co
 
 Each folder in `apps/` is a separate Planeward app. Nothing app-specific lives at the repo root, so apps never share credentials, data or deployments. To add one, see [Adding an app](adding-an-app.md).
 
-| Per app (`apps/<name>`)                            | Why                                                                                                    |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Planeward app (id, secrets, URLs)                  | Viewer tokens are checked against one app id (`aud`); webhooks are signed with one secret per app      |
-| `.env` (local), Vercel project env vars (deployed) | Holds that app's id, secrets and `DATABASE_URL`                                                        |
-| `compose.yml`                                      | Its own local Postgres, with its own Compose project `name`, host port and volume                      |
-| `src/db`, `drizzle/`                               | Its own schema and migrations                                                                          |
-| `src/lib/planeward.ts`                             | Passes its database to `createPlanewardServer`                                                         |
-| Port in `package.json` and `planeward.json`        | `pnpm dev` runs every app at once, so each needs its own port                                          |
-| `vercel.json`                                      | Deployed as its own Vercel project with Root Directory `apps/<name>` ([guide](deploying-to-vercel.md)) |
+The template ships the same Board app three times, one per kind of host. Copy the one that matches where you'll deploy:
+
+| App               | Port | Postgres | Deploys to                                               |
+| ----------------- | ---- | -------- | -------------------------------------------------------- |
+| `apps/web`        | 3005 | 5433     | Any Node host ([guide](deploying-with-node.md))          |
+| `apps/vercel`     | 3006 | 5434     | Vercel ([guide](deploying-to-vercel.md))                 |
+| `apps/cloudflare` | 3007 | 5435     | Cloudflare Workers ([guide](deploying-to-cloudflare.md)) |
+
+They differ only in host config and, on Cloudflare, in the database client: a Worker can't reuse a connection across requests, so `apps/cloudflare` calls `getDb()` per request where the others import a shared `db`.
+
+| Per app (`apps/<name>`)                        | Why                                                                                               |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Planeward app (id, secrets, URLs)              | Viewer tokens are checked against one app id (`aud`); webhooks are signed with one secret per app |
+| `.env` (local), the host's env vars (deployed) | Holds that app's id, secrets and `DATABASE_URL`                                                   |
+| `compose.yml`                                  | Its own local Postgres, with its own Compose project `name`, host port and volume                 |
+| `src/db`, `drizzle/`                           | Its own schema and migrations                                                                     |
+| `src/lib/planeward.ts`                         | Passes its database to `createPlanewardServer`                                                    |
+| Port in `package.json` and `planeward.json`    | `pnpm dev` runs every app at once, so each needs its own port                                     |
+| Deployment                                     | Its own Node service, Vercel project or Worker, with `apps/<name>` as its root                    |
 
 Shared code lives in `packages/`. `@repo/planeward` never imports a database. It gets storage through `createPlanewardServer(store)`, which each app calls once.
 
@@ -48,7 +60,7 @@ flowchart LR
     frame["Your app UI<br/>(iframe)"]
   end
 
-  subgraph yours["Your app (apps/web)"]
+  subgraph yours["Your app (apps/<name>)"]
     server["API routes + webhook route<br/>requireViewer() · handlePlanewardWebhook()"]
     db[("Postgres<br/>src/db")]
   end
@@ -153,15 +165,15 @@ Your own tables (like the Board's `posts` and the badge example's `first_posts`)
 | `PLANEWARD_BASE_URL`       | No       | Defaults to `https://app.planeward.com`                                         |
 | `ALLOWED_DEV_ORIGINS`      | Dev only | Tunnel hostname(s) when loading the app UI through a tunnel. Unset otherwise    |
 
-The values come from a different place locally and on Vercel:
+The values come from a different place locally and on each host (a plain Node host reads them from its environment, like local):
 
-|             | Local                                                                         | Vercel                                                                            |
-| ----------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Values      | `apps/<name>/.env`                                                            | The project's environment variables                                               |
-| Next.js     | Loads `.env` from the app folder before it evaluates `next.config.ts`         | Reads the project env at build and runtime                                        |
-| drizzle-kit | `drizzle.config.ts` loads `.env` when `DATABASE_URL` isn't already set        | Uses `DATABASE_URL` from the build env                                            |
-| Turborepo   | Hashes `.env*` into `build`; passes the variables through to `dev` and `db:*` | Not involved: `vercel.json` runs the app's own `pnpm db:migrate` and `pnpm build` |
-| Postgres    | `pnpm db:up` starts the app's `compose.yml`                                   | Your provider (for example Neon from the Vercel Marketplace)                      |
+|             | Local                                                                         | Vercel (`apps/vercel`)                                       | Cloudflare (`apps/cloudflare`)                                                  |
+| ----------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Values      | `apps/<name>/.env`                                                            | The project's environment variables                          | Worker secrets at runtime; build variables for the build                        |
+| Next.js     | Loads `.env` from the app folder before it evaluates `next.config.ts`         | Reads the project env at build and runtime                   | Builds with `SKIP_ENV_VALIDATION=1`; OpenNext copies secrets into `process.env` |
+| drizzle-kit | `drizzle.config.ts` loads `.env` when `DATABASE_URL` isn't already set        | Uses `DATABASE_URL` from the build env                       | Uses the `DATABASE_URL` build variable                                          |
+| Turborepo   | Hashes `.env*` into `build`; passes the variables through to `dev` and `db:*` | Not involved: `vercel.json` runs `pnpm db:migrate` and build | Not involved: Workers Builds runs `pnpm cf:build`, `db:migrate` and `cf:deploy` |
+| Postgres    | `pnpm db:up` starts the app's `compose.yml`                                   | Your provider (for example Neon from the Vercel Marketplace) | Your provider, through its pooled URL                                           |
 
 `pnpm dev:emulator` injects the four `PLANEWARD_*` variables, so locally it only needs `DATABASE_URL` from `.env`.
 
@@ -169,7 +181,7 @@ The values come from a different place locally and on Vercel:
 
 ## Local Postgres
 
-Each app's `compose.yml` runs Postgres 18 under its own Compose project `name` (`planeward-app-web`), with its own volume and host port (5433 for `apps/web`, leaving 5432 for a Planeward checkout).
+Each app's `compose.yml` runs Postgres 18 under its own Compose project `name` (`planeward-app-web`, `-vercel`, `-cloudflare`), with its own volume and host port (5433, 5434 and 5435, leaving 5432 for a Planeward checkout).
 
 - `pnpm db:up` runs `docker compose up -d --wait` in every app and returns once each database is healthy. Use `pnpm --filter @repo/<name> db:up` for one app.
 - `pnpm db:migrate` applies each app's migrations to its own database.

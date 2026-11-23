@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Unique per app: copying this app means giving the copy its own Worker name.
+  "name": "planeward-app-cloudflare",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-15",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "planeward-app-cloudflare",
+    },
+  ],
+  // Non-production branches deploy with `pnpm cf:upload` and get a preview URL.
+  "preview_urls": true,
+  "observability": {
+    "enabled": true,
+  },
+}

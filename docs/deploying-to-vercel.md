@@ -1,6 +1,6 @@
 # Deploying to Vercel
 
-Each app in `apps/` deploys as its own Vercel project with its Root Directory set to the app's folder. The app's `vercel.json` does the rest:
+`apps/vercel` is the same app as `apps/web`, plus a `vercel.json`. It deploys as its own Vercel project with its Root Directory set to the app's folder, and `vercel.json` does the rest:
 
 ```json
 {
@@ -19,7 +19,7 @@ Vercel runs these commands in the app folder:
 
 None of the commands names the app, so a copied app deploys without changes.
 
-The examples below use `apps/web`. For another app, use its folder.
+The examples below use `apps/vercel`. For a copy of it, use the copy's folder.
 
 ## 1. Create the production Planeward app
 
@@ -39,7 +39,7 @@ Use any Postgres that Vercel can reach. In Vercel, **Storage** offers Postgres p
 ## 3. Import the repo
 
 1. In Vercel, select **Add New › Project** and import the repository.
-2. Set **Root Directory** to `apps/web`. Vercel detects Next.js, and `apps/web/vercel.json` sets the install and build commands. Leave **Include files outside the root directory** on: the app builds `packages/*` from source.
+2. Set **Root Directory** to `apps/vercel`. Vercel detects Next.js, and `apps/vercel/vercel.json` sets the install and build commands. Leave **Include files outside the root directory** on: the app builds `packages/*` from source.
 3. Add the environment variables:
 
    | Variable                   | Value                                             |
@@ -78,12 +78,6 @@ Changes to environment variables only apply to new deployments. After rotating a
 - **Region.** Run functions in the same region as the database (**Settings › Functions**).
 - **Node.js.** The template needs Node 24 or newer (**Settings › Build and Deployment › Node.js Version**).
 
-## Other hosts
-
-The app is a standard Next.js app. To deploy it anywhere else:
-
-1. Set the same environment variables.
-2. In the app folder, run `pnpm install --frozen-lockfile`, `pnpm db:migrate` and `pnpm build`.
-3. Serve it with `pnpm start` over public `https`.
+To host elsewhere, use [`apps/web`](deploying-with-node.md) (any Node host) or [`apps/cloudflare`](deploying-to-cloudflare.md) (Cloudflare Workers).
 
 See Vercel's [monorepo](https://vercel.com/docs/monorepos), [environment variables](https://vercel.com/docs/environment-variables) and [Deployment Protection](https://vercel.com/docs/deployment-protection) docs for details.

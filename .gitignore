@@ -19,6 +19,11 @@ build/
 .env*
 !.env.example
 
+# cloudflare (opennext / wrangler)
+.open-next/
+.wrangler/
+.dev.vars*
+
 # planeward dev (local emulator state)
 .planeward/
 

@@ -8,14 +8,16 @@ A starter for building Planeward Community Apps: third-party Next.js apps that P
 
 ## Layout
 
-| Path                                                             | Package           | What it is                                                                                                                                                           |
-| ---------------------------------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/web`                                                       | `@repo/web`       | Next.js app on port 3005: setup page, experience, dashboard, API routes, its Drizzle schema and migrations, local Postgres (`compose.yml`), `.env` and `vercel.json` |
-| `packages/planeward`                                             | `@repo/planeward` | React provider/hooks and server helpers (`requireViewer`, `handlePlanewardWebhook`)                                                                                  |
-| `packages/ui`                                                    | `@repo/ui`        | shadcn/ui components and the Tailwind v4 theme                                                                                                                       |
-| `packages/typescript-config`, `eslint-config`, `prettier-config` | `@repo/*-config`  | Shared configs                                                                                                                                                       |
+| Path                                                             | Package            | What it is                                                                                                                                                              |
+| ---------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web`                                                       | `@repo/web`        | Next.js app on port 3005 for any Node host: setup page, experience, dashboard, API routes, its Drizzle schema and migrations, local Postgres (`compose.yml`) and `.env` |
+| `apps/vercel`                                                    | `@repo/vercel`     | The same app on port 3006, plus `vercel.json` for Vercel                                                                                                                |
+| `apps/cloudflare`                                                | `@repo/cloudflare` | The same app on port 3007 for Cloudflare Workers (OpenNext, `wrangler.jsonc`, a per-request database client)                                                            |
+| `packages/planeward`                                             | `@repo/planeward`  | React provider/hooks and server helpers (`requireViewer`, `handlePlanewardWebhook`)                                                                                     |
+| `packages/ui`                                                    | `@repo/ui`         | shadcn/ui components and the Tailwind v4 theme                                                                                                                          |
+| `packages/typescript-config`, `eslint-config`, `prettier-config` | `@repo/*-config`   | Shared configs                                                                                                                                                          |
 
-Each folder in `apps/` is one self-contained Planeward app with its own credentials, database and deployment. Copy `apps/web` to add more ([guide](docs/adding-an-app.md)). The iframe handshake, token verification, webhooks and API client come from [`@planeward/sdk`](https://github.com/planeward/sdk) on npm.
+Each folder in `apps/` is one self-contained Planeward app with its own credentials, database and deployment. The three apps are the same Board example set up for different hosts: start from the one you'll deploy to, and copy it to add more ([guide](docs/adding-an-app.md)). The iframe handshake, token verification, webhooks and API client come from [`@planeward/sdk`](https://github.com/planeward/sdk) on npm.
 
 ## Quickstart
 
@@ -45,7 +47,7 @@ Emulator state, including the local signing key and secrets, lives in `apps/web/
 
 ## Next: going live
 
-When you want real members and data, register the app on hosted Planeward. It accepts `http://localhost` URLs for an app installed only in your own workspace, so you can keep running it on your machine with `pnpm dev`: [Going live on Planeward](docs/going-live.md). To deploy it: [Deploying to Vercel](docs/deploying-to-vercel.md).
+When you want real members and data, register the app on hosted Planeward. It accepts `http://localhost` URLs for an app installed only in your own workspace, so you can keep running it on your machine with `pnpm dev`: [Going live on Planeward](docs/going-live.md). To deploy it: [any Node host](docs/deploying-with-node.md) (`apps/web`), [Vercel](docs/deploying-to-vercel.md) (`apps/vercel`) or [Cloudflare Workers](docs/deploying-to-cloudflare.md) (`apps/cloudflare`). The quickstart above runs `apps/web`; for another, use `pnpm --filter @repo/<name> dev:emulator`.
 
 ## How it works
 
@@ -69,20 +71,22 @@ For production (one app ID per deployment, public https webhooks), see [Going li
 - The badge example awards a "First post" badge on each member's first message: the webhook route's `onEvent` narrows `community.message.created` from the SDK's typed webhook union, records the first post per installation and member in `first_posts`, then calls `community.badges.upsert` and `community.members.badges.award`, and finally `community.notifications.send` with a `key` so a retry never notifies twice ([`src/lib/first-post-badge.ts`](apps/web/src/lib/first-post-badge.ts)). A notification's `href` is a path on your app's own origin (here `/experience?celebrate=first-post`, shown by `FirstPostBanner`); treat it as untrusted input when you render it, because anyone can craft the URL. Remove the example with its table and scopes if you don't need it.
 - Add tables in `apps/web/src/db/schema.ts`, then run `pnpm db:generate` and `pnpm db:migrate`.
 - Each app owns its database: `@repo/planeward/server` never touches it. `apps/web/src/lib/planeward.ts` passes a Drizzle store to `createPlanewardServer`, which returns `requireViewer` and `handlePlanewardWebhook`.
-- To add another app, copy `apps/web` and give it its own package name, port, Compose `name` and Postgres port, and its own Planeward app: [Adding an app](docs/adding-an-app.md).
+- To add another app, copy the app for your host and give it its own package name, port, Compose `name` and Postgres port, and its own Planeward app: [Adding an app](docs/adding-an-app.md).
 - Fill in [`docs/for-communities.md`](docs/for-communities.md) and share it with the communities that install your app. It covers installing, the permissions you request, your data handling and uninstalling, and links to Planeward's [Apps in your community](https://docs.planeward.com/docs/community/apps) guide.
 
 ## Documentation
 
 In this repo:
 
-| Guide                                              | What it covers                                               |
-| -------------------------------------------------- | ------------------------------------------------------------ |
-| [How it works](docs/how-it-works.md)               | Architecture, request flow, per-app layout, env and storage  |
-| [Going live](docs/going-live.md)                   | Testing on hosted Planeward, webhooks, dev and production    |
-| [Adding an app](docs/adding-an-app.md)             | Copying `apps/web` into a new, separate Planeward app        |
-| [Deploying to Vercel](docs/deploying-to-vercel.md) | One Vercel project per app, env vars, migrations, previews   |
-| [For communities](docs/for-communities.md)         | A guide to fill in for the communities that install your app |
+| Guide                                                      | What it covers                                                                          |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [How it works](docs/how-it-works.md)                       | Architecture, request flow, per-app layout, env and storage                             |
+| [Going live](docs/going-live.md)                           | Testing on hosted Planeward, webhooks, dev and production                               |
+| [Adding an app](docs/adding-an-app.md)                     | Copying an app into a new, separate Planeward app                                       |
+| [Deploying with Node](docs/deploying-with-node.md)         | `apps/web` on any Node host                                                             |
+| [Deploying to Vercel](docs/deploying-to-vercel.md)         | `apps/vercel`: one Vercel project per app, env vars, migrations, previews               |
+| [Deploying to Cloudflare](docs/deploying-to-cloudflare.md) | `apps/cloudflare`: Workers Builds, secrets, migrations, the per-request database client |
+| [For communities](docs/for-communities.md)                 | A guide to fill in for the communities that install your app                            |
 
 Planeward docs:
 
