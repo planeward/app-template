@@ -7,8 +7,8 @@ settings:
 catalogs:
   default:
     '@planeward/sdk':
-      specifier: ^0.2.2
-      version: 0.2.2
+      specifier: ^0.2.3
+      version: 0.2.3
     '@types/node':
       specifier: ^26.5.1
       version: 26.6.5
@@ -91,7 +91,7 @@ importers:
     dependencies:
       '@planeward/sdk':
         specifier: 'catalog:'
-        version: 0.2.2
+        version: 0.2.3
       '@repo/planeward':
         specifier: workspace:*
         version: link:../../packages/planeward
@@ -210,7 +210,7 @@ importers:
     dependencies:
       '@planeward/sdk':
         specifier: 'catalog:'
-        version: 0.2.2
+        version: 0.2.3
       '@t3-oss/env-core':
         specifier: ^0.13.11
         version: 0.13.11(@typescript/typescript6@6.0.2)(zod@4.6.7)
@@ -1239,8 +1239,8 @@ packages:
     resolution: {integrity: sha512-nn5ozdjYQpUCZlWGuxcJY/KpxkWQs4DcbMCmKojjyrYDEAGy4Ce19NN4v5MduafTwJlbKc99UA8YhSVqq9yPZA==}
     engines: {node: '>=12.4.0'}
 
-  '@planeward/sdk@0.2.2':
-    resolution: {integrity: sha512-LG4gZxMCHTM7SiWga77JzfpqsOi1agQw/t9jkKKEQ3jBQ156II56yQeL7K0F7Y73FKaYvIsw21maHx7X4yyLCQ==}
+  '@planeward/sdk@0.2.3':
+    resolution: {integrity: sha512-1j+Up0n8Ic4EdFi5LyrgwwC26zEi2ixf2I50pJCTwrByxBLIyieoO8PhpQFK0TjjIT3XelGJlpunYj+RFQWJfA==}
     engines: {node: '>=24'}
 
   '@radix-ui/number@1.1.3':
@@ -4641,7 +4641,7 @@ snapshots:
 
   '@nolyfill/is-core-module@1.0.39': {}
 
-  '@planeward/sdk@0.2.2':
+  '@planeward/sdk@0.2.3':
     dependencies:
       jose: 6.2.15
 
@@ -6983,7 +6983,7 @@ snapshots:
   planeward@0.1.3:
     dependencies:
       '@hono/node-server': 2.1.6(hono@4.13.16)
-      '@planeward/sdk': 0.2.2
+      '@planeward/sdk': 0.2.3
       hono: 4.13.16
       jose: 6.2.15
       open: 11.0.4
