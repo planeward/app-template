@@ -6,7 +6,8 @@
   "exports": {
     "./base": "./base.js",
     "./next": "./next.js",
-    "./react-internal": "./react-internal.js"
+    "./react-internal": "./react-internal.js",
+    "./tanstack": "./tanstack.js"
   },
   "dependencies": {
     "@typescript-eslint/eslint-plugin": "^8.70.0",

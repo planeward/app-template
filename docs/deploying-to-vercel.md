@@ -21,6 +21,8 @@ None of the commands names the app, so a copied app deploys without changes.
 
 The examples below use `apps/vercel`. For a copy of it, use the copy's folder.
 
+**TanStack Start:** `apps/tanstack-vercel` deploys with the same steps, with Root Directory `apps/tanstack-vercel`. Its `vercel.json` is the same except for `"framework": "tanstack-start"`; `pnpm build` runs `vite build`, and Nitro detects Vercel and writes `.vercel/output` (if it ever doesn't, set the environment variable `NITRO_PRESET=vercel`). `vite build` doesn't check the variables, so a missing one fails the first request instead; the setup page lists what's unset.
+
 ## 1. Create the production Planeward app
 
 Use a separate Planeward app for production, not your dev app with localhost URLs ([Going live](going-live.md)). A token issued for one app is rejected by the other.

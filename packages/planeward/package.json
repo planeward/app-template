@@ -19,7 +19,6 @@
   "dependencies": {
     "@planeward/sdk": "catalog:",
     "@t3-oss/env-core": "^0.13.11",
-    "server-only": "^0.0.1",
     "zod": "catalog:"
   },
   "peerDependencies": {

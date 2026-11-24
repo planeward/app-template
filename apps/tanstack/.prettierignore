@@ -1,0 +1,9 @@
+node_modules
+.turbo
+.output
+.nitro
+.tanstack
+.vercel
+dist
+drizzle/meta
+src/routeTree.gen.ts

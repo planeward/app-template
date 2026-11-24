@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Unique per app: copying this app means giving the copy its own Worker name.
+  "name": "planeward-app-tanstack-cloudflare",
+  // TanStack Start's Worker entry; @cloudflare/vite-plugin adds the static assets.
+  "main": "@tanstack/react-start/server-entry",
+  "compatibility_date": "2026-11-15",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Non-production branches deploy with `pnpm cf:upload` and get a preview URL.
+  "preview_urls": true,
+  "observability": {
+    "enabled": true,
+  },
+}

@@ -6,6 +6,7 @@
     "./base.json": "./base.json",
     "./nextjs.json": "./nextjs.json",
     "./react-library.json": "./react-library.json",
-    "./node.json": "./node.json"
+    "./node.json": "./node.json",
+    "./vite.json": "./vite.json"
   }
 }

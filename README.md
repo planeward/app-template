@@ -1,6 +1,6 @@
 # Planeward App Template
 
-A starter for building Planeward Community Apps: third-party Next.js apps that Planeward shows in an iframe inside a community. Your app appears as a **member channel** (`/experience`) and a **staff dashboard** (`/dashboard`), and gets:
+A starter for building Planeward Community Apps: third-party web apps (Next.js or TanStack Start) that Planeward shows in an iframe inside a community. Your app appears as a **member channel** (`/experience`) and a **staff dashboard** (`/dashboard`), and gets:
 
 - a verified viewer identity (short-lived signed token from the host),
 - a typed API client for the Planeward API,
@@ -8,16 +8,19 @@ A starter for building Planeward Community Apps: third-party Next.js apps that P
 
 ## Layout
 
-| Path                                                             | Package            | What it is                                                                                                                                                              |
-| ---------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/web`                                                       | `@repo/web`        | Next.js app on port 3005 for any Node host: setup page, experience, dashboard, API routes, its Drizzle schema and migrations, local Postgres (`compose.yml`) and `.env` |
-| `apps/vercel`                                                    | `@repo/vercel`     | The same app on port 3006, plus `vercel.json` for Vercel                                                                                                                |
-| `apps/cloudflare`                                                | `@repo/cloudflare` | The same app on port 3007 for Cloudflare Workers (OpenNext, `wrangler.jsonc`, a per-request database client)                                                            |
-| `packages/planeward`                                             | `@repo/planeward`  | React provider/hooks and server helpers (`requireViewer`, `handlePlanewardWebhook`)                                                                                     |
-| `packages/ui`                                                    | `@repo/ui`         | shadcn/ui components and the Tailwind v4 theme                                                                                                                          |
-| `packages/typescript-config`, `eslint-config`, `prettier-config` | `@repo/*-config`   | Shared configs                                                                                                                                                          |
+| Path                                                             | Package                     | What it is                                                                                                                                                              |
+| ---------------------------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web`                                                       | `@repo/web`                 | Next.js app on port 3005 for any Node host: setup page, experience, dashboard, API routes, its Drizzle schema and migrations, local Postgres (`compose.yml`) and `.env` |
+| `apps/vercel`                                                    | `@repo/vercel`              | The same app on port 3006, plus `vercel.json` for Vercel                                                                                                                |
+| `apps/cloudflare`                                                | `@repo/cloudflare`          | The same app on port 3007 for Cloudflare Workers (OpenNext, `wrangler.jsonc`, a per-request database client)                                                            |
+| `apps/tanstack`                                                  | `@repo/tanstack`            | The same app on TanStack Start (Vite + Nitro), port 3008, for any Node host                                                                                             |
+| `apps/tanstack-vercel`                                           | `@repo/tanstack-vercel`     | The TanStack Start app on port 3009, plus `vercel.json` for Vercel                                                                                                      |
+| `apps/tanstack-cloudflare`                                       | `@repo/tanstack-cloudflare` | The TanStack Start app on port 3010 for Cloudflare Workers (`@cloudflare/vite-plugin`, `wrangler.jsonc`, a per-request database client)                                 |
+| `packages/planeward`                                             | `@repo/planeward`           | React provider/hooks and server helpers (`requireViewer`, `handlePlanewardWebhook`)                                                                                     |
+| `packages/ui`                                                    | `@repo/ui`                  | shadcn/ui components and the Tailwind v4 theme                                                                                                                          |
+| `packages/typescript-config`, `eslint-config`, `prettier-config` | `@repo/*-config`            | Shared configs                                                                                                                                                          |
 
-Each folder in `apps/` is one self-contained Planeward app with its own credentials, database and deployment. The three apps are the same Board example set up for different hosts: start from the one you'll deploy to, and copy it to add more ([guide](docs/adding-an-app.md)). The iframe handshake, token verification, webhooks and API client come from [`@planeward/sdk`](https://github.com/planeward/sdk) on npm.
+Each folder in `apps/` is one self-contained Planeward app with its own credentials, database and deployment. The six apps are the same Board example in two frameworks (Next.js and TanStack Start), each set up for three hosts: start from the one that matches your framework and host, and copy it to add more ([guide](docs/adding-an-app.md)). The iframe handshake, token verification, webhooks and API client come from [`@planeward/sdk`](https://github.com/planeward/sdk) on npm.
 
 ## Quickstart
 
@@ -47,7 +50,7 @@ Emulator state, including the local signing key and secrets, lives in `apps/web/
 
 ## Next: going live
 
-When you want real members and data, register the app on hosted Planeward. It accepts `http://localhost` URLs for an app installed only in your own workspace, so you can keep running it on your machine with `pnpm dev`: [Going live on Planeward](docs/going-live.md). To deploy it: [any Node host](docs/deploying-with-node.md) (`apps/web`), [Vercel](docs/deploying-to-vercel.md) (`apps/vercel`) or [Cloudflare Workers](docs/deploying-to-cloudflare.md) (`apps/cloudflare`). The quickstart above runs `apps/web`; for another, use `pnpm --filter @repo/<name> dev:emulator`.
+When you want real members and data, register the app on hosted Planeward. It accepts `http://localhost` URLs for an app installed only in your own workspace, so you can keep running it on your machine with `pnpm dev`: [Going live on Planeward](docs/going-live.md). To deploy it: [any Node host](docs/deploying-with-node.md) (`apps/web`, `apps/tanstack`), [Vercel](docs/deploying-to-vercel.md) (`apps/vercel`, `apps/tanstack-vercel`) or [Cloudflare Workers](docs/deploying-to-cloudflare.md) (`apps/cloudflare`, `apps/tanstack-cloudflare`). The quickstart above runs `apps/web`; for another, use `pnpm --filter @repo/<name> dev:emulator`.
 
 ## How it works
 
@@ -83,9 +86,9 @@ In this repo:
 | [How it works](docs/how-it-works.md)                       | Architecture, request flow, per-app layout, env and storage                             |
 | [Going live](docs/going-live.md)                           | Testing on hosted Planeward, webhooks, dev and production                               |
 | [Adding an app](docs/adding-an-app.md)                     | Copying an app into a new, separate Planeward app                                       |
-| [Deploying with Node](docs/deploying-with-node.md)         | `apps/web` on any Node host                                                             |
-| [Deploying to Vercel](docs/deploying-to-vercel.md)         | `apps/vercel`: one Vercel project per app, env vars, migrations, previews               |
-| [Deploying to Cloudflare](docs/deploying-to-cloudflare.md) | `apps/cloudflare`: Workers Builds, secrets, migrations, the per-request database client |
+| [Deploying with Node](docs/deploying-with-node.md)         | `apps/web` and `apps/tanstack` on any Node host                                         |
+| [Deploying to Vercel](docs/deploying-to-vercel.md)         | `apps/vercel`, `apps/tanstack-vercel`: one Vercel project per app, env vars, migrations |
+| [Deploying to Cloudflare](docs/deploying-to-cloudflare.md) | `apps/cloudflare`, `apps/tanstack-cloudflare`: Workers Builds, secrets, migrations      |
 | [For communities](docs/for-communities.md)                 | A guide to fill in for the communities that install your app                            |
 
 Planeward docs:

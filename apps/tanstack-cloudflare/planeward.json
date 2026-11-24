@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/planeward/schema/planeward.schema.json",
+  "name": "Planeward Community App (TanStack Start, Cloudflare)",
+  "slug": "app-template-tanstack-cloudflare",
+  "experiencePath": "/experience",
+  "dashboardPath": "/dashboard",
+  "webhookPath": "/api/webhooks/planeward",
+  "scopes": [
+    "COMMUNITY_MEMBERS_READ",
+    "COMMUNITY_MESSAGES_WRITE",
+    "COMMUNITY_MESSAGES_READ",
+    "COMMUNITY_BADGES_WRITE",
+    "COMMUNITY_NOTIFICATIONS_WRITE"
+  ],
+  "dev": {
+    "command": "CLOUDFLARE_INCLUDE_PROCESS_ENV=true vite dev --port 3010 --strictPort",
+    "url": "http://localhost:3010"
+  }
+}

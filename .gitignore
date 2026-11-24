@@ -12,6 +12,11 @@ dist/
 build/
 *.tsbuildinfo
 
+# tanstack start (vite / nitro)
+.output/
+.nitro/
+.tanstack/
+
 # turbo
 .turbo/
 

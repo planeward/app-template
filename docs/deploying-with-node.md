@@ -49,4 +49,19 @@ Serve it over public `https`, behind your host's proxy or load balancer. Planewa
 - **Migrate before starting a new version** so the code never runs against an older schema.
 - **Secrets live in the host's environment**, not in the repo. After rotating one in Planeward, update it and restart.
 
-For managed hosting, use [`apps/vercel`](deploying-to-vercel.md) or [`apps/cloudflare`](deploying-to-cloudflare.md) instead.
+## TanStack Start (`apps/tanstack`)
+
+`apps/tanstack` deploys the same way, with steps 1, 2 and 4 unchanged. From `apps/tanstack`:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm db:migrate
+pnpm build                       # vite build; Nitro writes a standalone Node server to .output/
+pnpm start                       # node .output/server/index.mjs on $PORT (default 3008)
+```
+
+- `pnpm start` loads `.env` from the app folder if it exists; variables already in the environment win. You can also run `.output/` on its own (`node .output/server/index.mjs`), for example copied into a container image, without `node_modules`.
+- `vite build` doesn't check the variables. A missing one fails the first request instead; the setup page lists what's unset.
+- Leave `ALLOWED_DEV_ORIGINS` unset; it only affects `vite dev`.
+
+For managed hosting, use [`apps/vercel` or `apps/tanstack-vercel`](deploying-to-vercel.md), or [`apps/cloudflare` or `apps/tanstack-cloudflare`](deploying-to-cloudflare.md) instead.

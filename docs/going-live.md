@@ -37,7 +37,7 @@ While its URLs are on localhost, the app shows a **Local dev** badge and stays i
 ### Browsers
 
 - **Chrome** may ask to allow the community site to access devices on your local network. Allow it, or the frame stays blank.
-- **Safari** blocks `http://localhost` inside an `https` page. Serve the app over HTTPS with `pnpm --filter @repo/web exec next dev --port 3005 --experimental-https`, and register `https://localhost:3005/experience` and `https://localhost:3005/dashboard`.
+- **Safari** blocks `http://localhost` inside an `https` page. For a Next.js app, serve it over HTTPS with `pnpm --filter @repo/web exec next dev --port 3005 --experimental-https`, and register `https://localhost:3005/experience` and `https://localhost:3005/dashboard`.
 
 ## Webhooks
 
@@ -52,7 +52,7 @@ Planeward can't reach `localhost`, so the Webhook URL must be public `https`, ev
   ngrok http 3005                                  # prints https://<random>.ngrok-free.app
   ```
 
-  Set the Webhook URL to `https://<tunnel-host>/api/webhooks/planeward` (from the app's menu, **Edit**). No `ALLOWED_DEV_ORIGINS` is needed: webhooks are server-to-server POSTs to an API route, and Next.js only restricts its own dev resources (`/_next/*`).
+  Set the Webhook URL to `https://<tunnel-host>/api/webhooks/planeward` (from the app's menu, **Edit**). For the Next.js apps no `ALLOWED_DEV_ORIGINS` is needed: webhooks are server-to-server POSTs to an API route, and Next.js only restricts its own dev resources (`/_next/*`). The TanStack Start apps do need it: Vite rejects every request for a host that isn't listed, so put the tunnel hostname in `ALLOWED_DEV_ORIGINS` (below) for a webhook-only tunnel too.
 
 Tunnel tips:
 
@@ -69,7 +69,7 @@ If you register the tunnel's `https` URLs for the Experience and Dashboard too, 
 ALLOWED_DEV_ORIGINS="abc-123.trycloudflare.com"
 ```
 
-Next.js serves its dev resources only to `localhost` and the hosts listed there. Without it, the app loads inside Planeward but never connects.
+Next.js serves its dev resources only to `localhost` and the hosts listed there. Without it, the app loads inside Planeward but never connects. In the TanStack Start apps it sets Vite's `server.allowedHosts`; without it, every request through the tunnel is rejected.
 
 ## Production
 
@@ -80,7 +80,7 @@ Deploy the app, then create a second Planeward app pointing at the deployed doma
 - Webhook URL: `https://<domain>/api/webhooks/planeward`
 - The scopes the app uses
 
-The deploy guides walk through both: [any Node host](deploying-with-node.md) (`apps/web`), [Vercel](deploying-to-vercel.md) (`apps/vercel`) or [Cloudflare Workers](deploying-to-cloudflare.md) (`apps/cloudflare`). Once it's installed, share [`for-communities.md`](for-communities.md), filled in, with the communities that install it.
+The deploy guides walk through both: [any Node host](deploying-with-node.md) (`apps/web`, `apps/tanstack`), [Vercel](deploying-to-vercel.md) (`apps/vercel`, `apps/tanstack-vercel`) or [Cloudflare Workers](deploying-to-cloudflare.md) (`apps/cloudflare`, `apps/tanstack-cloudflare`). Once it's installed, share [`for-communities.md`](for-communities.md), filled in, with the communities that install it.
 
 ### Production checklist
 

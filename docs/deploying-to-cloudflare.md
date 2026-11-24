@@ -91,4 +91,35 @@ pnpm --filter @repo/cloudflare cf:preview   # http://localhost:8787
 - **Hyperdrive (optional).** To cut connection latency, create a [Hyperdrive](https://developers.cloudflare.com/hyperdrive/) config for your database, add its binding to `wrangler.jsonc`, and build the client in `getDb()` from `getCloudflareContext().env.<BINDING>.connectionString` instead of `DATABASE_URL`.
 - **One Worker per app.** A copy of `apps/cloudflare` needs its own `name` in `wrangler.jsonc` (both `name` and the `WORKER_SELF_REFERENCE` service) and its own Workers Builds project.
 
-See Cloudflare's [Next.js on Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/), [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) and [secrets](https://developers.cloudflare.com/workers/configuration/secrets/) docs for details.
+## TanStack Start (`apps/tanstack-cloudflare`)
+
+`apps/tanstack-cloudflare` is the TanStack Start app on Workers through [`@cloudflare/vite-plugin`](https://developers.cloudflare.com/workers/vite-plugin/) instead of OpenNext:
+
+| File                   | What it does                                                                                                            |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `wrangler.jsonc`       | The Worker: its `name`, `main` (`@tanstack/react-start/server-entry`), `nodejs_compat` and preview URLs                 |
+| `vite.config.ts`       | `cloudflare({ viteEnvironment: { name: "ssr" } })`: `vite dev` and the server build run in `workerd`                    |
+| `src/db/client.ts`     | `getDb()` returns one Postgres client per request, keyed on `getRequest()`                                              |
+| `package.json` scripts | `build` (`vite build` to `dist/`), `preview`, `cf:deploy` (`wrangler deploy`), `cf:upload` (`wrangler versions upload`) |
+
+Follow steps 1–4 above with these settings in Workers Builds:
+
+| Setting               | Value                               |
+| --------------------- | ----------------------------------- |
+| Root directory        | `apps/tanstack-cloudflare`          |
+| Build command         | `pnpm build`                        |
+| Deploy command        | `pnpm db:migrate && pnpm cf:deploy` |
+| Non-production deploy | `pnpm cf:upload`                    |
+
+The Worker name is `planeward-app-tanstack-cloudflare`; build variables and secrets are the same. `wrangler deploy` reads the config the build writes to `dist/server/wrangler.json`.
+
+Locally, `dev` runs `vite dev` in `workerd` with `CLOUDFLARE_INCLUDE_PROCESS_ENV=true`, so the emulator's `PLANEWARD_*` values reach the Worker. To run the built Worker, put its variables in `apps/tanstack-cloudflare/.dev.vars`, then:
+
+```bash
+pnpm --filter @repo/tanstack-cloudflare build
+pnpm --filter @repo/tanstack-cloudflare preview
+```
+
+The notes above apply too. For Hyperdrive, read the binding with `import { env } from "cloudflare:workers"` in `getDb()`.
+
+See Cloudflare's [Next.js on Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/), [TanStack Start on Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/), [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) and [secrets](https://developers.cloudflare.com/workers/configuration/secrets/) docs for details.
