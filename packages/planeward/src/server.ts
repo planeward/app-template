@@ -56,19 +56,23 @@ export type PlanewardServerStore = WebhookStore & {
 
 /**
  * Binds `requireViewer` and `handlePlanewardWebhook` to the app's storage.
- * Call it once per app (see `apps/web/src/lib/planeward.ts`).
+ * Call it once per app (see `apps/web/src/lib/planeward.ts`). `Permission`
+ * is the union of the app's declared keys, so `requireViewer`'s `permission`
+ * option only accepts keys the app declares.
  */
-export function createPlanewardServer(store: PlanewardServerStore) {
+export function createPlanewardServer<Permission extends string = string>(
+  store: PlanewardServerStore
+) {
   return {
     /**
      * Verify `Authorization: Bearer <viewer token>` against this deployment's
      * `PLANEWARD_APP_ID`. Returns the verified viewer, or a ready-made JSON
      * `Response` (401 missing/invalid token or uninstalled installation, 403
-     * when `role: "admin"` is required).
+     * when `role: "admin"` is required or the viewer lacks `permission`).
      */
     async requireViewer(
       request: Request,
-      options: RequireViewerOptions = {}
+      options: RequireViewerOptions<Permission> = {}
     ): Promise<RequireViewerResult> {
       const result = await authenticateViewer(request, options, {
         appId: env.PLANEWARD_APP_ID,
@@ -84,7 +88,7 @@ export function createPlanewardServer(store: PlanewardServerStore) {
         return {
           ok: false,
           response: unauthorized(
-            "This app was uninstalled from the community."
+            "This app was uninstalled from the workspace."
           ),
         };
       }

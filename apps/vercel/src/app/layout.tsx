@@ -7,11 +7,11 @@ import "@repo/ui/globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Planeward Community App",
-    template: "%s · Planeward Community App",
+    default: "Planeward App",
+    template: "%s · Planeward App",
   },
   description:
-    "A starter app that runs inside a Planeward community: member view, staff dashboard, API and webhooks.",
+    "A starter app that runs inside Planeward: member experience, staff dashboard, permissions, API and webhooks.",
 };
 
 export default function RootLayout({

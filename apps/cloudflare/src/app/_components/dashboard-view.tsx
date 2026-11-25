@@ -1,5 +1,6 @@
 "use client";
 
+import { can } from "@repo/planeward/client";
 import {
   Card,
   CardDescription,
@@ -10,12 +11,14 @@ import { Skeleton } from "@repo/ui/components/skeleton";
 
 import { useViewerClaims } from "@/lib/use-viewer-claims";
 
+import { AnnounceCard } from "./announce-card";
 import { DashboardOverview } from "./dashboard-overview";
 import { FrameGate } from "./frame-gate";
 import { MembersCard } from "./members-card";
 
 function DashboardContent() {
-  // UI gate only; every dashboard API route also requires role "admin".
+  // UI gate only; every dashboard API route also requires role "admin", and
+  // /api/announce the dashboard permission `announce.send`.
   const claims = useViewerClaims();
 
   if (!claims) return <Skeleton className="h-48 w-full" />;
@@ -36,6 +39,7 @@ function DashboardContent() {
   return (
     <>
       <DashboardOverview />
+      {can(claims, "announce.send") ? <AnnounceCard /> : null}
       <MembersCard />
     </>
   );

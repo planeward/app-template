@@ -1,8 +1,9 @@
 # Planeward App Template
 
-A starter for building Planeward Community Apps: third-party web apps (Next.js or TanStack Start) that Planeward shows in an iframe inside a community. Your app appears as a **member channel** (`/experience`) and a **staff dashboard** (`/dashboard`), and gets:
+A starter for building Planeward Apps: third-party web apps (Next.js or TanStack Start) that Planeward shows in an iframe. Your app runs inside a Planeward workspace as a **staff dashboard** (`/dashboard`) and inside its community as a **member experience** in an app channel (`/experience`). Apps don't need Community: a workspace without it uses the dashboard. Your app gets:
 
 - a verified viewer identity (short-lived signed token from the host),
+- its own permissions, declared at `/.well-known/planeward-permissions` and granted by each workspace,
 - a typed API client for the Planeward API,
 - signed webhooks (`app.installed`, `app.uninstalled`, and more).
 
@@ -39,7 +40,8 @@ pnpm dev:emulator                        # emulator on http://127.0.0.1:4600, ap
 ### What to try
 
 - Switch the viewer (any seeded member, as member or admin), switch between Experience and Dashboard, and toggle the theme.
-- Post on the Board as a member, then as an admin use **Announce as the app** on the dashboard.
+- Post on the Board as a member, then use **Announce as the app** on the dashboard.
+- In **Permissions**, simulate a member, a member on the `vip` plan, an admin or the dashboard, and switch keys On, Unset or Off. The Board's composer follows `posts.create`, its delete buttons `posts.delete_any` (on for `vip`), and the dashboard's Announce card `announce.send`. Each change is saved to `dev.grants` in `planeward.json`.
 - In **Activity**, post, react, complete a lesson, RSVP or submit a form as a member. Each sends the matching signed webhook to `/api/webhooks/planeward`; a member's first message awards the "First post" badge and sends them a notification. Click it in the emulator's bell to open `/experience?celebrate=first-post`, which shows a celebration banner.
 - Follow every API call in **Requests**. A call without its scope gets a 403 with `missingScope`, naming the scope to add to `planeward.json` (restart `pnpm dev:emulator` after editing it).
 - Follow every delivery in **Webhooks**, and **Redeliver** one.
@@ -54,13 +56,14 @@ When you want real members and data, register the app on hosted Planeward. It ac
 
 ## How it works
 
-Planeward (or, locally, the emulator) loads your app in an iframe and hands it a short-lived **viewer token** over `postMessage`. Your UI sends the token with every request to your own API routes. Each route verifies it with `requireViewer` and scopes all data by the `installationId` and `channelId` in its claims. Server-side, the app calls the Planeward API with its app secret, and Planeward sends signed webhooks for installs, uninstalls and membership changes.
+Planeward (or, locally, the emulator) loads your app in an iframe and hands it a short-lived **viewer token** over `postMessage`. Your UI sends the token with every request to your own API routes. Each route verifies it with `requireViewer`, checks the permission it needs against the token's `permissions` claim, and scopes all data by the `installationId` and `channelId` in its claims. The app declares those permissions at `/.well-known/planeward-permissions`; each workspace grants them per role (dashboard) or per channel for `@everyone`, plans and staff roles (community). Server-side, the app calls the Planeward API with its app secret, and Planeward sends signed webhooks for installs, uninstalls and membership changes.
 
 [How it works](docs/how-it-works.md) has the diagrams, the request flow step by step, what each app owns, and how env and storage are wired.
 
 ## Security notes
 
 - **Never trust ids from request bodies.** Use `viewer.installationId` / `viewer.channelId`, not values the client sends.
+- **Check a permission on every write.** `requireViewer(request, { permission: "posts.create" })`, not just a valid viewer. Admins get no app permissions automatically, and hiding a button is not a check.
 - **Don't rely on cookies in the iframe.** Third-party cookies are blocked in most browsers. Authenticate each request with the viewer token.
 - **Leave the app frameable.** Don't set `X-Frame-Options`, and leave `frame-ancestors` open: communities can run on custom domains.
 - **Keep the app secret server-only.** `PLANEWARD_APP_SECRET` and `PLANEWARD_WEBHOOK_SECRET` must never reach client code.
@@ -71,6 +74,7 @@ For production (one app ID per deployment, public https webhooks), see [Going li
 ## Customizing
 
 - Replace the Board example (`apps/web` experience, `/api/posts`, and the `posts` table) with your feature. Keep `requireViewer` and claims-derived ids in every route.
+- Declare your own permissions in `src/lib/permissions.ts` (community keys for the experience, dashboard keys for the dashboard), gate each write route with `requireViewer(request, { permission })`, and update `dev.grants` in `planeward.json`. After deploying a change, press **Refresh permissions** on the workspace Apps page.
 - The badge example awards a "First post" badge on each member's first message: the webhook route's `onEvent` narrows `community.message.created` from the SDK's typed webhook union, records the first post per installation and member in `first_posts`, then calls `community.badges.upsert` and `community.members.badges.award`, and finally `community.notifications.send` with a `key` so a retry never notifies twice ([`src/lib/first-post-badge.ts`](apps/web/src/lib/first-post-badge.ts)). A notification's `href` is a path on your app's own origin (here `/experience?celebrate=first-post`, shown by `FirstPostBanner`); treat it as untrusted input when you render it, because anyone can craft the URL. Remove the example with its table and scopes if you don't need it.
 - Add tables in `apps/web/src/db/schema.ts`, then run `pnpm db:generate` and `pnpm db:migrate`.
 - Each app owns its database: `@repo/planeward/server` never touches it. `apps/web/src/lib/planeward.ts` passes a Drizzle store to `createPlanewardServer`, which returns `requireViewer` and `handlePlanewardWebhook`.
@@ -83,7 +87,7 @@ In this repo:
 
 | Guide                                                      | What it covers                                                                          |
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| [How it works](docs/how-it-works.md)                       | Architecture, request flow, per-app layout, env and storage                             |
+| [How it works](docs/how-it-works.md)                       | Architecture, request flow, permissions, per-app layout, env and storage                |
 | [Going live](docs/going-live.md)                           | Testing on hosted Planeward, webhooks, dev and production                               |
 | [Adding an app](docs/adding-an-app.md)                     | Copying an app into a new, separate Planeward app                                       |
 | [Deploying with Node](docs/deploying-with-node.md)         | `apps/web` and `apps/tanstack` on any Node host                                         |
@@ -95,7 +99,7 @@ Planeward docs:
 
 | Page                                                                     | What it covers                                          |
 | ------------------------------------------------------------------------ | ------------------------------------------------------- |
-| [Community apps](https://docs.planeward.com/docs/apps)                   | Where apps appear, private and official apps, lifecycle |
+| [Apps](https://docs.planeward.com/docs/apps)                             | Where apps appear, private and official apps, lifecycle |
 | [Quickstart](https://docs.planeward.com/docs/apps/quickstart)            | Building an app with or without this template           |
 | [Identity token](https://docs.planeward.com/docs/apps/identity)          | Viewer token claims, expiry and verification            |
 | [API access](https://docs.planeward.com/docs/apps/api)                   | App secret, scopes, members and messages endpoints      |

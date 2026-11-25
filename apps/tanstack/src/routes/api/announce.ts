@@ -11,9 +11,15 @@ const announceSchema = z.object({
   body: z.string().trim().min(1, "Write a message.").max(4000),
 });
 
-/** Staff only: post a message as the app (COMMUNITY_MESSAGES_WRITE). */
+/**
+ * Staff with the dashboard permission `announce.send`: post a message as the
+ * app (COMMUNITY_MESSAGES_WRITE).
+ */
 async function POST(request: Request) {
-  const auth = await requireViewer(request, { role: "admin" });
+  const auth = await requireViewer(request, {
+    role: "admin",
+    permission: "announce.send",
+  });
   if (!auth.ok) return auth.response;
 
   const parsed = announceSchema.safeParse(

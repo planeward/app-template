@@ -15,7 +15,7 @@ Planeward's own guide to this is [Testing your app](https://docs.planeward.com/d
 
 Hosted Planeward accepts `http://localhost` (also `127.0.0.1` and `[::1]`) Experience and Dashboard URLs for an app installed only in its publisher's own workspace. The member's browser loads the iframe from your dev server, and viewer token verification and API calls are outbound requests from your machine, so all of that works without a tunnel. Only webhooks need a public URL ([below](#webhooks)).
 
-1. In **Settings › Apps › Developer**, create an app:
+1. On the workspace **Apps** page (sidebar **Apps** › **All apps** › **Create app**), create an app:
    - Experience URL: `http://localhost:3005/experience`
    - Dashboard URL: `http://localhost:3005/dashboard`
    - Webhook URL: leave it empty for now, or see [Webhooks](#webhooks).
@@ -26,9 +26,10 @@ Hosted Planeward accepts `http://localhost` (also `127.0.0.1` and `[::1]`) Exper
      - **Community — manage and award badges** (`COMMUNITY_BADGES_WRITE`): creating and awarding the First post badge.
      - **Community — send notifications** (`COMMUNITY_NOTIFICATIONS_WRITE`): the notification that follows the First post badge.
 2. Copy the app ID, app secret and webhook secret into `apps/web/.env` (`PLANEWARD_APP_ID`, `PLANEWARD_APP_SECRET`, `PLANEWARD_WEBHOOK_SECRET`). They are shown once; rotate them from the app's menu if lost.
-3. Install it with **Install into this workspace**. Installing needs a workspace with **Community** turned on (Business plan or higher).
-4. In **Community › Apps**, add it as a channel. Members see it in the community sidebar; staff open the dashboard from **Community › Apps**.
-5. Run `pnpm dev` (not `pnpm dev:emulator`, whose local credentials override `.env`) and open the channel.
+3. Install it with **Install into this workspace**. Any workspace can install an app; it doesn't need **Community**. Staff open the dashboard from the workspace **Apps** page.
+4. If the workspace has Community, add the app as a channel in **Community › Apps** so members see the experience in the community sidebar.
+5. Grant its permissions ([below](#permissions)): `announce.send` on a workspace role, and `posts.create` / `posts.delete_any` on the app's channel.
+6. Run `pnpm dev` (not `pnpm dev:emulator`, whose local credentials override `.env`) and open the channel.
 
 The setup page at `http://localhost:3005/` shows which variables are set and the URLs to register.
 
@@ -71,6 +72,18 @@ ALLOWED_DEV_ORIGINS="abc-123.trycloudflare.com"
 
 Next.js serves its dev resources only to `localhost` and the hosts listed there. Without it, the app loads inside Planeward but never connects. In the TanStack Start apps it sets Vite's `server.allowedHosts`; without it, every request through the tunnel is rejected.
 
+## Permissions
+
+The app declares its own permissions at `GET <Experience URL origin>/.well-known/planeward-permissions` (`src/lib/permissions.ts`, served by a public route): `{ "dashboard": [...], "community": [...] }`, each entry `{ key, name, description?, default: "on" | "off" }`, at most 25 per list. The Board declares `posts.create` (community, on), `posts.delete_any` (community, off) and `announce.send` (dashboard, off). Before registering, check the declaration with `pnpm --filter @repo/web exec planeward permissions` while the app runs.
+
+- **Planeward caches the list.** It fetches the endpoint when the app is installed, and again when staff press **Refresh permissions** on the workspace Apps page (`/workspaces/{id}/apps`). After you add, rename or remove a key, deploy, then refresh. Keys you drop are ignored.
+- **Localhost apps aren't read.** Hosted Planeward can't reach `localhost`, so a dev app on localhost URLs declares nothing there: its tokens carry `permissions: []`, the Board hides its composer and `/api/posts` refuses writes. Work on permissions in the emulator, or register the tunnel's `https` Experience URL ([above](#loading-the-app-ui-through-a-tunnel)) and press **Refresh permissions**.
+- **Dashboard keys** are turned on or off per workspace role, on the workspace's role pages, starting from the declared default. The workspace owner has all of them. They arrive in dashboard tokens.
+- **Community keys** are set **On**, **Unset** or **Off** on a community channel or category, for `@everyone`, each membership plan and each staff role. A key starts at its default, then `@everyone` applies, then the member's plans (any On beats Off), then their staff roles. They arrive in experience tokens.
+- **Admins get nothing automatically.** Give staff roles the keys they need, such as `posts.delete_any` for moderators.
+
+Every write route checks its key with `requireViewer(request, { permission })`, which answers 403 without it; the UI only hides what the viewer can't use. See [How it works](how-it-works.md#permissions).
+
 ## Production
 
 Deploy the app, then create a second Planeward app pointing at the deployed domain:
@@ -80,11 +93,14 @@ Deploy the app, then create a second Planeward app pointing at the deployed doma
 - Webhook URL: `https://<domain>/api/webhooks/planeward`
 - The scopes the app uses
 
+`https://<domain>/.well-known/planeward-permissions` must answer before you install, since Planeward reads the permissions then. If you deploy a change to them later, press **Refresh permissions** on the Apps page.
+
 The deploy guides walk through both: [any Node host](deploying-with-node.md) (`apps/web`, `apps/tanstack`), [Vercel](deploying-to-vercel.md) (`apps/vercel`, `apps/tanstack-vercel`) or [Cloudflare Workers](deploying-to-cloudflare.md) (`apps/cloudflare`, `apps/tanstack-cloudflare`). Once it's installed, share [`for-communities.md`](for-communities.md), filled in, with the communities that install it.
 
 ### Production checklist
 
 - **One app ID per deployment.** A token for another app fails with `PlanewardTokenAudienceError`: `Token is for app "<aud>", but this backend expects "<appId>". Check PLANEWARD_APP_ID.`
 - **Every URL is public `https`.** Localhost URLs keep an app in your own workspace, and webhook URLs must be public `https`.
+- **The permissions endpoint is public.** `/.well-known/planeward-permissions` needs no viewer token and answers JSON; an error or an invalid declaration keeps Planeward's previous copy.
 - **Leave `ALLOWED_DEV_ORIGINS` unset.** It only affects `next dev`.
 - **Secrets live in the host's environment**, not in the repo. After rotating one in Planeward, update it there and redeploy.

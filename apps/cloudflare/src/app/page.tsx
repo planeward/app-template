@@ -24,7 +24,7 @@ const SCOPES = [
   },
   {
     name: "COMMUNITY_MESSAGES_WRITE",
-    use: "“Announce as the app” on the member view",
+    use: "“Announce as the app” on the dashboard",
   },
   {
     name: "COMMUNITY_MESSAGES_READ",
@@ -64,12 +64,13 @@ export default async function SetupPage() {
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-10 sm:py-16">
       <header className="flex flex-col gap-2">
-        <p className="text-muted-foreground text-sm">Planeward Community App</p>
+        <p className="text-muted-foreground text-sm">Planeward App</p>
         <h1 className="text-3xl font-semibold tracking-tight">Setup</h1>
         <p className="text-muted-foreground">
-          This app runs inside a Planeward community as an iframe. Build it in
-          the local emulator, then register it in Planeward when you’re ready
-          for real data.
+          This app runs inside Planeward as an iframe: a staff dashboard in the
+          workspace and a member channel in the community. Build it in the local
+          emulator, then register it in Planeward when you’re ready for real
+          data.
         </p>
       </header>
 
@@ -156,8 +157,8 @@ export default async function SetupPage() {
         <CardHeader>
           <CardTitle>Register in Planeward</CardTitle>
           <CardDescription>
-            In Planeward: Settings › Apps › Developer. Built from this request’s
-            host.{" "}
+            In Planeward: Apps › All apps › Create app. Built from this
+            request’s host.{" "}
             {isLocal ? (
               <>
                 Localhost URLs work while the app is installed only in your own

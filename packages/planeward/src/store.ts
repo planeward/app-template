@@ -16,7 +16,7 @@ export type PlanewardEvent =
   | { type: "theme"; theme: AppTheme };
 
 export const NOT_FRAMED_ERROR =
-  "Not running inside a Planeward community. Open this app from a community channel or dashboard.";
+  "Not running inside Planeward. Open this app from a community channel or the workspace dashboard.";
 
 /** Also the server-render snapshot. */
 export const INITIAL_PLANEWARD_STATE: PlanewardState = Object.freeze({

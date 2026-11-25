@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/planeward/schema/planeward.schema.json",
-  "name": "Planeward Community App (TanStack Start, Vercel)",
+  "name": "Planeward App (TanStack Start, Vercel)",
   "slug": "app-template-tanstack-vercel",
   "experiencePath": "/experience",
   "dashboardPath": "/dashboard",
@@ -14,6 +14,12 @@
   ],
   "dev": {
     "command": "vite dev --port 3009 --strictPort",
-    "url": "http://localhost:3009"
+    "url": "http://localhost:3009",
+    "plans": [{ "id": "vip", "name": "VIP" }],
+    "grants": {
+      "everyone": { "posts.create": "on" },
+      "plans": { "vip": { "posts.delete_any": "on" } },
+      "dashboard": { "announce.send": true }
+    }
   }
 }

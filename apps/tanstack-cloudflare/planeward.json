@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/planeward/schema/planeward.schema.json",
-  "name": "Planeward Community App (TanStack Start, Cloudflare)",
+  "name": "Planeward App (TanStack Start, Cloudflare)",
   "slug": "app-template-tanstack-cloudflare",
   "experiencePath": "/experience",
   "dashboardPath": "/dashboard",
@@ -14,6 +14,12 @@
   ],
   "dev": {
     "command": "CLOUDFLARE_INCLUDE_PROCESS_ENV=true vite dev --port 3010 --strictPort",
-    "url": "http://localhost:3010"
+    "url": "http://localhost:3010",
+    "plans": [{ "id": "vip", "name": "VIP" }],
+    "grants": {
+      "everyone": { "posts.create": "on" },
+      "plans": { "vip": { "posts.delete_any": "on" } },
+      "dashboard": { "announce.send": true }
+    }
   }
 }

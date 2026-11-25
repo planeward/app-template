@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/planeward/schema/planeward.schema.json",
-  "name": "Planeward Community App (TanStack Start)",
+  "name": "Planeward App (TanStack Start)",
   "slug": "app-template-tanstack",
   "experiencePath": "/experience",
   "dashboardPath": "/dashboard",
@@ -14,6 +14,12 @@
   ],
   "dev": {
     "command": "vite dev --port 3008 --strictPort",
-    "url": "http://localhost:3008"
+    "url": "http://localhost:3008",
+    "plans": [{ "id": "vip", "name": "VIP" }],
+    "grants": {
+      "everyone": { "posts.create": "on" },
+      "plans": { "vip": { "posts.delete_any": "on" } },
+      "dashboard": { "announce.send": true }
+    }
   }
 }

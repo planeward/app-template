@@ -26,6 +26,14 @@ import {
 
 export type { PlanewardStatus } from "./store";
 
+/**
+ * `can(claims, key)`: whether the viewer token's `permissions` claim lists
+ * `key`. Pass the claims your app decodes from the token (for example
+ * `useViewerClaims()`); null grants nothing. UI hints only: API routes check
+ * the verified claims with `requireViewer(request, { permission })`.
+ */
+export { can } from "@planeward/sdk";
+
 // One handshake per page lifetime: module scope survives StrictMode's double
 // mount and Provider remounts. Created lazily so the server never builds one.
 let browserStore: PlanewardStore | null = null;

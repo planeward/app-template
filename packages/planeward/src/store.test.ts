@@ -31,6 +31,7 @@ function createFakeApp() {
     ready,
     context: null,
     getToken: async () => "token-1",
+    can: () => false,
     onThemeChange(callback) {
       themeListeners.add(callback);
       return () => themeListeners.delete(callback);

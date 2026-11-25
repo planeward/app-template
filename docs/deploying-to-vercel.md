@@ -27,7 +27,7 @@ The examples below use `apps/vercel`. For a copy of it, use the copy's folder.
 
 Use a separate Planeward app for production, not your dev app with localhost URLs ([Going live](going-live.md)). A token issued for one app is rejected by the other.
 
-1. In **Settings › Apps › Developer**, create an app with your production domain: a custom domain, or `https://<project-name>.vercel.app`. If the domain changes later, edit the URLs from the app's menu (**Edit**).
+1. On the workspace **Apps** page (sidebar **Apps** › **All apps** › **Create app**), create an app with your production domain: a custom domain, or `https://<project-name>.vercel.app`. If the domain changes later, edit the URLs from the app's menu (**Edit**).
    - Experience URL: `https://<domain>/experience`
    - Dashboard URL: `https://<domain>/dashboard`
    - Webhook URL: `https://<domain>/api/webhooks/planeward`
@@ -59,7 +59,7 @@ Use any Postgres that Vercel can reach. In Vercel, **Storage** offers Postgres p
 ## 4. Check and install
 
 1. Open `https://<domain>/`. The setup page shows which variables are set and the URLs to register. Check that they match the Planeward app.
-2. Install the app from its install link, then add it to your community as a channel (see [Apps in your community](https://docs.planeward.com/docs/community/apps)).
+2. Check `https://<domain>/.well-known/planeward-permissions` answers with the app's permissions, then install the app from its install link. Community isn't required; to show the experience to members, add it to the community as a channel (see [Apps in your community](https://docs.planeward.com/docs/community/apps)). Grant its permissions as in [Going live](going-live.md#permissions).
 
 ## Deploys after that
 

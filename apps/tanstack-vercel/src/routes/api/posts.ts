@@ -10,6 +10,8 @@ const createPostSchema = z.object({
   body: z.string().trim().min(1, "Write something first.").max(500),
 });
 
+const postIdSchema = z.uuid("Invalid post id.");
+
 /** Latest posts in the viewer's channel, scoped by verified claims only. */
 async function GET(request: Request) {
   const auth = await requireViewer(request);
@@ -35,8 +37,9 @@ async function GET(request: Request) {
   return Response.json({ data: rows });
 }
 
+/** Needs the community permission `posts.create`. */
 async function POST(request: Request) {
-  const auth = await requireViewer(request);
+  const auth = await requireViewer(request, { permission: "posts.create" });
   if (!auth.ok) return auth.response;
   const { viewer } = auth;
 
@@ -66,11 +69,45 @@ async function POST(request: Request) {
   return Response.json({ data: post }, { status: 201 });
 }
 
+/**
+ * `DELETE /api/posts?id=<post id>`: needs the community permission
+ * `posts.delete_any`. Only posts in the viewer's installation and channel match.
+ */
+async function DELETE(request: Request) {
+  const auth = await requireViewer(request, { permission: "posts.delete_any" });
+  if (!auth.ok) return auth.response;
+  const { viewer } = auth;
+
+  if (!viewer.channelId) {
+    return jsonError(400, "The board is only available in a channel.");
+  }
+
+  const id = postIdSchema.safeParse(
+    new URL(request.url).searchParams.get("id")
+  );
+  if (!id.success) return jsonError(400, "Invalid post id.");
+
+  const deleted = await db
+    .delete(posts)
+    .where(
+      and(
+        eq(posts.id, id.data),
+        eq(posts.installationId, viewer.installationId),
+        eq(posts.channelId, viewer.channelId)
+      )
+    )
+    .returning({ id: posts.id });
+
+  if (deleted.length === 0) return jsonError(404, "Post not found.");
+  return new Response(null, { status: 204 });
+}
+
 export const Route = createFileRoute("/api/posts")({
   server: {
     handlers: {
       GET: ({ request }) => GET(request),
       POST: ({ request }) => POST(request),
+      DELETE: ({ request }) => DELETE(request),
     },
   },
 });

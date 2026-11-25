@@ -1,16 +1,17 @@
-# Add {{APP_NAME}} to your community
+# Add {{APP_NAME}} to your workspace
 
 <!--
-  Guide for the communities that install your app. Before sharing it:
+  Guide for the workspaces that install your app. Before sharing it:
   - replace every {{PLACEHOLDER}};
   - describe what your app does and what it stores;
   - delete permission rows your app doesn't request, and the matching arrows in the diagrams;
+  - list your app's own permissions (from src/lib/permissions.ts) in "Who can do what";
   - the diagrams use Mermaid, which GitHub renders; elsewhere, render them to images or remove them;
   - delete this comment.
   Publish it wherever your users will find it (your site, a help center, or send it as-is).
 -->
 
-{{APP_NAME}} runs inside your Planeward community as a channel. {{ONE_SENTENCE_DESCRIPTION}}
+{{APP_NAME}} runs inside your Planeward workspace as a staff dashboard and, if you use Community, inside your community as a channel. {{ONE_SENTENCE_DESCRIPTION}}
 
 For how apps work in Planeward in general, see [Apps in your community](https://docs.planeward.com/docs/community/apps).
 
@@ -25,8 +26,8 @@ flowchart LR
 
 ## What you need
 
-- A Planeward workspace with **Community** turned on (Business plan or higher).
-- The **Manage community** permission in that workspace.
+- A Planeward workspace. **Community** is only needed for the members' channel.
+- The **Manage apps** permission in that workspace.
 
 ## Install
 
@@ -35,13 +36,27 @@ flowchart LR
 3. Pick the **Workspace** to install it in.
 4. Review the permissions (see below) and select **Install {{APP_NAME}}**.
 
+Staff open the dashboard from the workspace **Apps** page.
+
 ## Add it to your community
 
 1. In Planeward, go to **Community › Apps**.
 2. Open the **⋯** menu on {{APP_NAME}} and select **Add as channel**.
 3. Name the channel, pick a category and select **Add channel**.
 
-Members who can see that category now see {{APP_NAME}} in the sidebar. Staff can open the dashboard from **Community › Apps › Open dashboard**.
+Members who can see that category now see {{APP_NAME}} in the sidebar.
+
+## Who can do what
+
+{{APP_NAME}} has its own permissions. Set them after installing:
+
+| Permission             | Where you set it                                                                             | Default |
+| ---------------------- | -------------------------------------------------------------------------------------------- | ------- |
+| **Create posts**       | The {{APP_NAME}} channel or its category: On, Unset or Off for @everyone, plans, staff roles | On      |
+| **Delete any post**    | The {{APP_NAME}} channel or its category: On, Unset or Off for @everyone, plans, staff roles | Off     |
+| **Send announcements** | Your workspace roles: on or off per role                                                     | Off     |
+
+Admins don't get these automatically: turn them on for the staff roles that need them. When {{APP_NAME}} adds a permission, press **Refresh permissions** on the workspace **Apps** page to see it.
 
 ## Permissions we ask for
 
@@ -70,7 +85,7 @@ flowchart LR
   app --> store
 ```
 
-- **What Planeward tells us when a member opens the app:** their display name, avatar, whether they're a member or staff, and which channel they opened. We never receive passwords, and never receive email addresses from Planeward.
+- **What Planeward tells us when someone opens the app:** their display name, avatar, whether they're a member or staff, which channel they opened, and which of {{APP_NAME}}'s permissions they have. We never receive passwords, and never receive email addresses from Planeward.
 - **What we store:** {{WHAT_YOU_STORE}} (for example: posts members write in the app, kept per channel.)
 - **Where it's stored:** {{HOSTING_AND_REGION}}
 - **When you uninstall:** {{RETENTION_AFTER_UNINSTALL}} (for example: deleted within 30 days, or on request.)
@@ -78,7 +93,7 @@ flowchart LR
 
 ## Remove it
 
-In **Community › Apps**, open the **⋯** menu on {{APP_NAME}} and select **Uninstall**. Its channels are removed and its access ends right away. Messages it already posted in your community stay.
+Uninstall {{APP_NAME}} from the workspace **Apps** page. Its channels are removed and its access ends right away. Messages it already posted in your community stay.
 
 ## Help
 

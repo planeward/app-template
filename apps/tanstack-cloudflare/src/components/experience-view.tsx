@@ -1,6 +1,7 @@
+import { can } from "@repo/planeward/client";
+
 import { useViewerClaims } from "@/lib/use-viewer-claims";
 
-import { AnnounceCard } from "./announce-card";
 import { Board } from "./board";
 import { FirstPostBanner } from "./first-post-banner";
 import { FrameGate } from "./frame-gate";
@@ -11,14 +12,17 @@ function ExperienceContent({
 }: {
   celebrateFirstPost: boolean;
 }) {
-  // Role from the token payload decides what to show; the API enforces it.
+  // Community permissions from the token payload decide what to show; the API
+  // enforces them.
   const claims = useViewerClaims();
   return (
     <>
       {celebrateFirstPost ? <FirstPostBanner /> : null}
       <ViewerCard />
-      <Board />
-      {claims?.role === "admin" ? <AnnounceCard /> : null}
+      <Board
+        canPost={can(claims, "posts.create")}
+        canDeleteAny={can(claims, "posts.delete_any")}
+      />
     </>
   );
 }

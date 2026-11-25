@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/planeward/schema/planeward.schema.json",
-  "name": "Planeward Community App (Cloudflare)",
+  "name": "Planeward App (Cloudflare)",
   "slug": "app-template-cloudflare",
   "experiencePath": "/experience",
   "dashboardPath": "/dashboard",
@@ -14,6 +14,12 @@
   ],
   "dev": {
     "command": "next dev --port 3007",
-    "url": "http://localhost:3007"
+    "url": "http://localhost:3007",
+    "plans": [{ "id": "vip", "name": "VIP" }],
+    "grants": {
+      "everyone": { "posts.create": "on" },
+      "plans": { "vip": { "posts.delete_any": "on" } },
+      "dashboard": { "announce.send": true }
+    }
   }
 }

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ExperienceRouteImport } from './routes/experience'
+import { Route as DotwellKnownPlanewardPermissionsRouteImport } from './routes/[.]well-known/planeward-permissions'
 import { Route as ApiAnnounceRouteImport } from './routes/api/announce'
 import { Route as ApiDashboardRouteImport } from './routes/api/dashboard'
 import { Route as ApiMembersRouteImport } from './routes/api/members'
@@ -33,6 +34,12 @@ const ExperienceRoute = ExperienceRouteImport.update({
   path: '/experience',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotwellKnownPlanewardPermissionsRoute =
+  DotwellKnownPlanewardPermissionsRouteImport.update({
+    id: '/.well-known/planeward-permissions',
+    path: '/.well-known/planeward-permissions',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiAnnounceRoute = ApiAnnounceRouteImport.update({
   id: '/api/announce',
   path: '/api/announce',
@@ -63,6 +70,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/experience': typeof ExperienceRoute
+  '/.well-known/planeward-permissions': typeof DotwellKnownPlanewardPermissionsRoute
   '/api/announce': typeof ApiAnnounceRoute
   '/api/dashboard': typeof ApiDashboardRoute
   '/api/members': typeof ApiMembersRoute
@@ -73,6 +81,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/experience': typeof ExperienceRoute
+  '/.well-known/planeward-permissions': typeof DotwellKnownPlanewardPermissionsRoute
   '/api/announce': typeof ApiAnnounceRoute
   '/api/dashboard': typeof ApiDashboardRoute
   '/api/members': typeof ApiMembersRoute
@@ -84,6 +93,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRoute
   '/experience': typeof ExperienceRoute
+  '/.well-known/planeward-permissions': typeof DotwellKnownPlanewardPermissionsRoute
   '/api/announce': typeof ApiAnnounceRoute
   '/api/dashboard': typeof ApiDashboardRoute
   '/api/members': typeof ApiMembersRoute
@@ -96,6 +106,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/experience'
+    | '/.well-known/planeward-permissions'
     | '/api/announce'
     | '/api/dashboard'
     | '/api/members'
@@ -106,6 +117,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/experience'
+    | '/.well-known/planeward-permissions'
     | '/api/announce'
     | '/api/dashboard'
     | '/api/members'
@@ -116,6 +128,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/experience'
+    | '/.well-known/planeward-permissions'
     | '/api/announce'
     | '/api/dashboard'
     | '/api/members'
@@ -127,6 +140,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DashboardRoute: typeof DashboardRoute
   ExperienceRoute: typeof ExperienceRoute
+  DotwellKnownPlanewardPermissionsRoute: typeof DotwellKnownPlanewardPermissionsRoute
   ApiAnnounceRoute: typeof ApiAnnounceRoute
   ApiDashboardRoute: typeof ApiDashboardRoute
   ApiMembersRoute: typeof ApiMembersRoute
@@ -155,6 +169,13 @@ declare module '@tanstack/react-router' {
       path: '/experience'
       fullPath: '/experience'
       preLoaderRoute: typeof ExperienceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/planeward-permissions': {
+      id: '/.well-known/planeward-permissions'
+      path: '/.well-known/planeward-permissions'
+      fullPath: '/.well-known/planeward-permissions'
+      preLoaderRoute: typeof DotwellKnownPlanewardPermissionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/announce': {
@@ -199,6 +220,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashboardRoute: DashboardRoute,
   ExperienceRoute: ExperienceRoute,
+  DotwellKnownPlanewardPermissionsRoute: DotwellKnownPlanewardPermissionsRoute,
   ApiAnnounceRoute: ApiAnnounceRoute,
   ApiDashboardRoute: ApiDashboardRoute,
   ApiMembersRoute: ApiMembersRoute,

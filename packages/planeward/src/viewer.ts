@@ -1,4 +1,5 @@
 import {
+  can,
   PlanewardTokenAudienceError,
   verifyPlanewardToken,
   type AppViewerTokenClaims,
@@ -6,9 +7,15 @@ import {
 
 export type Viewer = AppViewerTokenClaims;
 
-export type RequireViewerOptions = {
+export type RequireViewerOptions<Permission extends string = string> = {
   /** `"admin"` allows only workspace staff (`role === "admin"`). */
   role?: "admin";
+  /**
+   * A key from the app's permissions declaration that the viewer must hold
+   * (the token's `permissions` claim). Community keys arrive in experience
+   * tokens, dashboard keys in dashboard tokens; admins get none automatically.
+   */
+  permission?: Permission;
 };
 
 export type RequireViewerResult =
@@ -78,6 +85,13 @@ export async function authenticateViewer(
 
   if (options.role === "admin" && viewer.role !== "admin") {
     return { ok: false, response: jsonError(403, "Staff only") };
+  }
+
+  if (options.permission !== undefined && !can(viewer, options.permission)) {
+    return {
+      ok: false,
+      response: jsonError(403, `Missing permission: ${options.permission}`),
+    };
   }
 
   return { ok: true, viewer };

@@ -15,7 +15,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "A starter app that runs inside a Planeward community: member view, staff dashboard, API and webhooks.",
+          "A starter app that runs inside Planeward: member experience, staff dashboard, permissions, API and webhooks.",
       },
     ],
     links: [{ rel: "stylesheet", href: appCss }],

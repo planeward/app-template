@@ -3,10 +3,15 @@ import { useEffect, useState } from "react";
 import type { AppViewerTokenClaims } from "@planeward/sdk/server";
 import { usePlaneward } from "@repo/planeward/client";
 
+/**
+ * Pass these to `can(claims, key)` from `@repo/planeward/client` to shape the
+ * UI. `permissions` is missing from tokens issued by older hosts.
+ */
 export type ViewerClaims = Pick<
   AppViewerTokenClaims,
   "sub" | "name" | "avatar" | "role" | "channelId" | "view" | "exp"
->;
+> &
+  Partial<Pick<AppViewerTokenClaims, "permissions">>;
 
 /**
  * Decode the viewer token payload for display only. The signature is not

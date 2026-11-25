@@ -17,7 +17,10 @@ import { Textarea } from "@repo/ui/components/textarea";
 
 import { readError } from "@/lib/api";
 
-/** Staff only. The server re-checks the role on every request. */
+/**
+ * Staff with `announce.send`. The server re-checks the role and the permission
+ * on every request.
+ */
 export function AnnounceCard() {
   const viewerFetch = useViewerFetch();
   const [channelId, setChannelId] = useState("");

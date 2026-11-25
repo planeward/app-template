@@ -6,7 +6,11 @@ import { after, before, describe, it } from "node:test";
 
 import { APP_JWKS_PATH } from "@planeward/sdk/server";
 
-import { authenticateViewer, readBearerToken } from "./viewer";
+import {
+  authenticateViewer,
+  readBearerToken,
+  type RequireViewerOptions,
+} from "./viewer";
 
 const APP_ID = "app_template";
 const KID = "test-key";
@@ -24,11 +28,14 @@ function signToken({
   role = "member",
   issuer = baseUrl,
   expiresInSeconds = 300,
+  permissions = [],
 }: {
   audience?: string;
   role?: "member" | "admin";
   issuer?: string;
   expiresInSeconds?: number;
+  /** `null` leaves the claim out, like a host from before app permissions. */
+  permissions?: string[] | null;
 } = {}): string {
   const now = Math.floor(Date.now() / 1000);
   const header = base64url(
@@ -48,6 +55,7 @@ function signToken({
       role,
       name: "Ada",
       avatar: null,
+      ...(permissions === null ? {} : { permissions }),
     })
   );
   const signature = sign(
@@ -63,8 +71,8 @@ const request = (authorization?: string) =>
     headers: authorization ? { Authorization: authorization } : {},
   });
 
-const verify = (req: Request, role?: "admin") =>
-  authenticateViewer(req, { role }, { appId: APP_ID, baseUrl });
+const verify = (req: Request, options: RequireViewerOptions = {}) =>
+  authenticateViewer(req, options, { appId: APP_ID, baseUrl });
 
 async function errorOf(response: Response) {
   return ((await response.json()) as { error: string }).error;
@@ -178,7 +186,9 @@ describe("authenticateViewer", () => {
   });
 
   it("403s a member when admin is required and admits an admin", async () => {
-    const member = await verify(request(`Bearer ${signToken()}`), "admin");
+    const member = await verify(request(`Bearer ${signToken()}`), {
+      role: "admin",
+    });
     assert.equal(member.ok, false);
     if (!member.ok) {
       assert.equal(member.response.status, 403);
@@ -187,8 +197,97 @@ describe("authenticateViewer", () => {
 
     const admin = await verify(
       request(`Bearer ${signToken({ role: "admin" })}`),
-      "admin"
+      { role: "admin" }
     );
     assert.equal(admin.ok, true);
+  });
+
+  it("returns the permissions claim, [] when the host leaves it out", async () => {
+    const granted = await verify(
+      request(`Bearer ${signToken({ permissions: ["posts.create"] })}`)
+    );
+    assert.equal(granted.ok, true);
+    if (granted.ok)
+      assert.deepEqual(granted.viewer.permissions, ["posts.create"]);
+
+    const legacy = await verify(
+      request(`Bearer ${signToken({ permissions: null })}`)
+    );
+    assert.equal(legacy.ok, true);
+    if (legacy.ok) assert.deepEqual(legacy.viewer.permissions, []);
+  });
+
+  it("checks the permission option against the permissions claim", async () => {
+    const cases: {
+      name: string;
+      token: Parameters<typeof signToken>[0];
+      options: RequireViewerOptions;
+      status: 200 | 403;
+      error?: string;
+    }[] = [
+      {
+        name: "granted key",
+        token: { permissions: ["posts.create"] },
+        options: { permission: "posts.create" },
+        status: 200,
+      },
+      {
+        name: "other key only",
+        token: { permissions: ["posts.create"] },
+        options: { permission: "posts.delete_any" },
+        status: 403,
+        error: "Missing permission: posts.delete_any",
+      },
+      {
+        name: "empty claim",
+        token: {},
+        options: { permission: "posts.create" },
+        status: 403,
+        error: "Missing permission: posts.create",
+      },
+      {
+        name: "claim left out by the host",
+        token: { permissions: null },
+        options: { permission: "posts.create" },
+        status: 403,
+        error: "Missing permission: posts.create",
+      },
+      {
+        name: "admin without the key (no automatic grant)",
+        token: { role: "admin" },
+        options: { role: "admin", permission: "announce.send" },
+        status: 403,
+        error: "Missing permission: announce.send",
+      },
+      {
+        name: "admin with the key",
+        token: { role: "admin", permissions: ["announce.send"] },
+        options: { role: "admin", permission: "announce.send" },
+        status: 200,
+      },
+      {
+        name: "member with the key where admin is required",
+        token: { permissions: ["announce.send"] },
+        options: { role: "admin", permission: "announce.send" },
+        status: 403,
+        error: "Staff only",
+      },
+    ];
+
+    for (const { name, token, options, status, error } of cases) {
+      const result = await verify(
+        request(`Bearer ${signToken(token)}`),
+        options
+      );
+      if (status === 200) {
+        assert.equal(result.ok, true, name);
+        continue;
+      }
+      assert.equal(result.ok, false, name);
+      if (result.ok) continue;
+      assert.equal(result.response.status, 403, name);
+      assert.equal(await errorOf(result.response), error, name);
+      assert.equal(result.response.headers.get("cache-control"), "no-store");
+    }
   });
 });
