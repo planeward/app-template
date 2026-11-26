@@ -150,6 +150,12 @@ sequenceDiagram
 5. **API calls.** `planewardForViewer(viewer)` builds a Planeward API client for the claims' installation, authenticated with `PLANEWARD_APP_SECRET`. What it can do depends on the scopes the installer approved. See [API access](https://docs.planeward.com/docs/apps/api).
 6. **Webhooks.** `/api/webhooks/planeward` calls `handlePlanewardWebhook`. It verifies the signature on the raw body, dedupes on `x-planeward-delivery`, records installs and uninstalls, then calls your `onEvent` with an envelope typed as a union on `event` (`switch (envelope.event)` narrows `data`). The template's `onEvent` awards a "First post" badge on `community.message.created` and then sends the member a notification (`community.notifications.send`) whose `href` opens `/experience?celebrate=first-post` inside the community. If your handler throws, the delivery is released so Planeward's retry is processed again. See [App webhooks](https://docs.planeward.com/docs/apps/webhooks).
 
+## Theme
+
+The host sends light or dark mode together with the community's colours, corner radius and font, and sends them again whenever they change. `PlanewardThemeSync` (in every app's root layout) applies them automatically: it sets `data-theme` on `<html>` and calls `applyAppearance` from `@planeward/sdk`, which sets the shadcn tokens (`--background`, `--primary`, …), `--radius` and `--font-sans` as inline styles on `<html>` and loads the font from Google Fonts. Those override the defaults in `packages/ui/src/styles/globals.css`, so the app matches the community it runs in. Outside a host, or when the host sends no appearance, nothing is set and the app keeps its own look. `usePlaneward()` also returns `appearance` if you need the values in code.
+
+To keep your own look inside the host, remove the `applyAppearance` calls (two effects) from `PlanewardThemeSync` in `packages/planeward/src/client.tsx`; light and dark mode still follow the host.
+
 ## Permissions
 
 Apps declare their own permissions, and each workspace decides who gets them. The Board declares three in `src/lib/permissions.ts` with `definePermissions()` from `@planeward/sdk`:

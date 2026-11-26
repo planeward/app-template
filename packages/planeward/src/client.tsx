@@ -10,7 +10,9 @@ import {
 } from "react";
 
 import {
+  applyAppearance,
   createPlanewardApp,
+  type AppAppearance,
   type AppContext,
   type AppTheme,
 } from "@planeward/sdk";
@@ -68,6 +70,7 @@ export function usePlaneward(): {
   error: string | null;
   context: AppContext | null;
   theme: AppTheme;
+  appearance: AppAppearance | undefined;
   getToken: () => Promise<string>;
 } {
   const store = useContext(PlanewardStoreContext);
@@ -81,6 +84,7 @@ export function usePlaneward(): {
     error: state.error,
     context: state.context,
     theme: state.theme,
+    appearance: state.appearance,
     getToken: store?.getToken ?? rejectOnServer,
   };
 }
@@ -105,13 +109,29 @@ export function useViewerFetch(): (
   );
 }
 
-/** Mirrors the host theme onto `<html data-theme>` and `color-scheme`. */
+/**
+ * Mirrors the host theme onto `<html data-theme>` and `color-scheme`, and the
+ * host's colours, radius and font onto `<html>` as CSS variables (`--primary`,
+ * `--radius`, `--font-sans`, …). Without a host appearance nothing is set and
+ * `@repo/ui`'s own tokens apply.
+ */
 export function PlanewardThemeSync(): null {
-  const { theme } = usePlaneward();
+  const { theme, appearance } = usePlaneward();
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = theme;
     root.style.colorScheme = theme;
   }, [theme]);
+  // Each call replaces the previous one in place, so a change never drops the
+  // font stylesheet in between; clear everything only on unmount.
+  useEffect(() => {
+    applyAppearance(appearance);
+  }, [appearance]);
+  useEffect(
+    () => () => {
+      applyAppearance(undefined);
+    },
+    []
+  );
   return null;
 }

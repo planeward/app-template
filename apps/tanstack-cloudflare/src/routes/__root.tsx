@@ -25,7 +25,7 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    // PlanewardThemeSync sets data-theme on <html> from the host after hydration.
+    // PlanewardThemeSync sets data-theme and the host's colours, radius and font on <html> after hydration.
     <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />

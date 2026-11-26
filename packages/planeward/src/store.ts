@@ -1,4 +1,9 @@
-import type { AppContext, AppTheme, PlanewardApp } from "@planeward/sdk";
+import type {
+  AppAppearance,
+  AppContext,
+  AppTheme,
+  PlanewardApp,
+} from "@planeward/sdk";
 
 export type PlanewardStatus = "connecting" | "ready" | "not-framed" | "error";
 
@@ -7,13 +12,19 @@ export type PlanewardState = {
   error: string | null;
   context: AppContext | null;
   theme: AppTheme;
+  /** The host's colours, radius and font; undefined when it sends none. */
+  appearance: AppAppearance | undefined;
 };
 
 export type PlanewardEvent =
   | { type: "not-framed" }
   | { type: "ready"; context: AppContext }
   | { type: "error"; message: string }
-  | { type: "theme"; theme: AppTheme };
+  | {
+      type: "theme";
+      theme: AppTheme;
+      appearance: AppAppearance | undefined;
+    };
 
 export const NOT_FRAMED_ERROR =
   "Not running inside Planeward. Open this app from a community channel or the workspace dashboard.";
@@ -24,6 +35,7 @@ export const INITIAL_PLANEWARD_STATE: PlanewardState = Object.freeze({
   error: null,
   context: null,
   theme: "light",
+  appearance: undefined,
 });
 
 export function reducePlanewardState(
@@ -39,18 +51,27 @@ export function reducePlanewardState(
         error: null,
         context: event.context,
         theme: event.context.theme,
+        appearance: event.context.appearance,
       };
     case "error":
       // A late failure never downgrades a connected app.
       if (state.status === "ready") return state;
       return { ...state, status: "error", error: event.message };
-    case "theme":
-      if (state.theme === event.theme) return state;
+    case "theme": {
+      // The SDK only calls back on a change, so identity is enough here.
+      if (state.theme === event.theme && state.appearance === event.appearance)
+        return state;
       return {
         ...state,
         theme: event.theme,
-        context: state.context && { ...state.context, theme: event.theme },
+        appearance: event.appearance,
+        context: state.context && {
+          ...state.context,
+          theme: event.theme,
+          appearance: event.appearance,
+        },
       };
+    }
   }
 }
 
@@ -93,7 +114,9 @@ export function createPlanewardStore(deps: PlanewardStoreDeps): PlanewardStore {
     }
     const current = deps.createApp();
     app = current;
-    current.onThemeChange((theme) => dispatch({ type: "theme", theme }));
+    current.onThemeChange((theme, appearance) =>
+      dispatch({ type: "theme", theme, appearance })
+    );
     current.ready.then(
       (context) => dispatch({ type: "ready", context }),
       (error: unknown) =>

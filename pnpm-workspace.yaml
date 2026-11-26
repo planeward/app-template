@@ -6,7 +6,7 @@ packages:
 verifyDepsBeforeRun: false
 
 catalog:
-  "@planeward/sdk": ^0.2.5
+  "@planeward/sdk": ^0.2.6
   "@tailwindcss/vite": ^4.3.5
   "@tanstack/react-router": ^1.170.46
   "@tanstack/react-start": ^1.169.7
@@ -25,7 +25,7 @@ catalog:
   next: ^16.4.5
   # Release candidate: pinned exactly.
   nitro: 3.0.261103-rc
-  planeward: ^0.1.8
+  planeward: ^0.1.9
   prettier: ^3.9.10
   react: 19.3.1
   react-dom: 19.3.1

@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { AppContext, AppTheme, PlanewardApp } from "@planeward/sdk";
+import type {
+  AppAppearance,
+  AppContext,
+  AppTheme,
+  PlanewardApp,
+} from "@planeward/sdk";
 
 import {
   assertSameOrigin,
@@ -18,6 +23,20 @@ const context: AppContext = {
   theme: "dark",
 };
 
+const darkAppearance: AppAppearance = {
+  colors: { background: "#0a0a0a", primary: "#7c3aed" },
+  radius: "0.75rem",
+  font: {
+    family: '"Inter", sans-serif',
+    stylesheets: ["https://fonts.googleapis.com/css2?family=Inter"],
+  },
+};
+
+const lightAppearance: AppAppearance = {
+  ...darkAppearance,
+  colors: { background: "#ffffff", primary: "#7c3aed" },
+};
+
 function createFakeApp() {
   let resolveReady!: (context: AppContext) => void;
   let rejectReady!: (error: Error) => void;
@@ -26,7 +45,9 @@ function createFakeApp() {
     rejectReady = reject;
   });
   ready.catch(() => undefined);
-  const themeListeners = new Set<(theme: AppTheme) => void>();
+  const themeListeners = new Set<
+    (theme: AppTheme, appearance: AppAppearance | undefined) => void
+  >();
   const app: PlanewardApp = {
     ready,
     context: null,
@@ -38,8 +59,8 @@ function createFakeApp() {
     },
     destroy: () => undefined,
   };
-  const emitTheme = (theme: AppTheme) => {
-    for (const listener of themeListeners) listener(theme);
+  const emitTheme = (theme: AppTheme, appearance?: AppAppearance) => {
+    for (const listener of themeListeners) listener(theme, appearance);
   };
   return { app, resolveReady, rejectReady, emitTheme };
 }
@@ -68,13 +89,46 @@ describe("reducePlanewardState", () => {
       type: "ready",
       context,
     });
-    const next = reducePlanewardState(ready, { type: "theme", theme: "light" });
+    const next = reducePlanewardState(ready, {
+      type: "theme",
+      theme: "light",
+      appearance: undefined,
+    });
     assert.equal(next.theme, "light");
     assert.equal(next.context?.theme, "light");
     assert.equal(
-      reducePlanewardState(next, { type: "theme", theme: "light" }),
+      reducePlanewardState(next, {
+        type: "theme",
+        theme: "light",
+        appearance: undefined,
+      }),
       next
     );
+  });
+
+  it("records the host appearance from the token context and theme changes", () => {
+    const ready = reducePlanewardState(INITIAL_PLANEWARD_STATE, {
+      type: "ready",
+      context: { ...context, appearance: darkAppearance },
+    });
+    assert.equal(ready.appearance, darkAppearance);
+
+    const light = reducePlanewardState(ready, {
+      type: "theme",
+      theme: "light",
+      appearance: lightAppearance,
+    });
+    assert.equal(light.appearance, lightAppearance);
+    assert.equal(light.context?.appearance, lightAppearance);
+
+    // A host that stops sending one clears it, so the app's own tokens apply.
+    const cleared = reducePlanewardState(light, {
+      type: "theme",
+      theme: "light",
+      appearance: undefined,
+    });
+    assert.equal(cleared.appearance, undefined);
+    assert.equal(cleared.context?.appearance, undefined);
   });
 
   it("does not let a late error downgrade a ready app", () => {
@@ -131,8 +185,9 @@ describe("createPlanewardStore", () => {
     assert.equal(store.getSnapshot().theme, "dark");
     assert.equal(notified, 1);
 
-    fake.emitTheme("light");
+    fake.emitTheme("light", lightAppearance);
     assert.equal(store.getSnapshot().theme, "light");
+    assert.equal(store.getSnapshot().appearance, lightAppearance);
     assert.equal(notified, 2);
     assert.equal(await store.getToken(), "token-1");
   });
