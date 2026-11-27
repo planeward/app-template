@@ -11,6 +11,7 @@ import type {
 import {
   assertSameOrigin,
   createPlanewardStore,
+  fetchWithRetry,
   INITIAL_PLANEWARD_STATE,
   NOT_FRAMED_ERROR,
   reducePlanewardState,
@@ -213,6 +214,76 @@ describe("createPlanewardStore", () => {
     store.subscribe(() => undefined);
     assert.equal(store.getSnapshot(), store.getSnapshot());
   });
+});
+
+describe("fetchWithRetry", () => {
+  const network = () => new TypeError("fetch failed");
+
+  it("does not retry a caller's abort", async () => {
+    let calls = 0;
+    await assert.rejects(
+      fetchWithRetry(async () => {
+        calls++;
+        throw new DOMException("aborted", "AbortError");
+      }),
+      { name: "AbortError" }
+    );
+    assert.equal(calls, 1);
+  });
+
+  const cases: {
+    name: string;
+    method: string;
+    results: (number | TypeError)[];
+    status: number;
+    calls: number;
+  }[] = [
+    {
+      name: "GET recovers from a network error and a 503",
+      method: "GET",
+      results: [network(), 503, 200],
+      status: 200,
+      calls: 3,
+    },
+    {
+      name: "GET returns the last gateway response",
+      method: "get",
+      results: [502, 502, 502],
+      status: 502,
+      calls: 3,
+    },
+    {
+      name: "GET does not retry a 500",
+      method: "GET",
+      results: [500],
+      status: 500,
+      calls: 1,
+    },
+    {
+      name: "POST is sent once",
+      method: "POST",
+      results: [503],
+      status: 503,
+      calls: 1,
+    },
+  ];
+
+  for (const c of cases) {
+    it(c.name, async () => {
+      let calls = 0;
+      const response = await fetchWithRetry(
+        async () => {
+          const result = c.results[calls++];
+          if (result instanceof TypeError) throw result;
+          return new Response(null, { status: result });
+        },
+        c.method,
+        { retries: 2, minTimeout: 0 }
+      );
+      assert.equal(response.status, c.status);
+      assert.equal(calls, c.calls);
+    });
+  }
 });
 
 describe("viewer fetch helpers", () => {

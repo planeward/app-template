@@ -20,6 +20,7 @@ import {
 import {
   assertSameOrigin,
   createPlanewardStore,
+  fetchWithRetry,
   INITIAL_PLANEWARD_STATE,
   withViewerToken,
   type PlanewardStatus,
@@ -92,7 +93,8 @@ export function usePlaneward(): {
 /**
  * `fetch` for this app's own API with `Authorization: Bearer <viewer token>`.
  * Other headers in `init` are kept. Cross-origin URLs are refused so the
- * token never leaves the app's backend.
+ * token never leaves the app's backend. GET and HEAD are retried twice on a
+ * network error or a 502/503/504 (see `fetchWithRetry`).
  */
 export function useViewerFetch(): (
   input: string,
@@ -103,7 +105,10 @@ export function useViewerFetch(): (
     async (input: string, init?: RequestInit) => {
       assertSameOrigin(input, window.location.origin);
       const token = await getToken();
-      return fetch(input, withViewerToken(init, token));
+      return fetchWithRetry(
+        () => fetch(input, withViewerToken(init, token)),
+        init?.method
+      );
     },
     [getToken]
   );

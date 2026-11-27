@@ -1,9 +1,10 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 
 import { usePlaneward } from "@repo/planeward/client";
-import { buttonVariants } from "@repo/ui/components/button";
+import { Button, buttonVariants } from "@repo/ui/components/button";
 import {
   Card,
   CardContent,
@@ -19,6 +20,10 @@ import { Skeleton } from "@repo/ui/components/skeleton";
  */
 export function FrameGate({ children }: { children: React.ReactNode }) {
   const { status, error } = usePlaneward();
+
+  useEffect(() => {
+    if (status === "error") console.error("[planeward]", error);
+  }, [status, error]);
 
   if (status === "ready") return children;
 
@@ -51,14 +56,20 @@ export function FrameGate({ children }: { children: React.ReactNode }) {
     );
   }
 
+  // The SDK already retried; keep the reason in the console, not on screen.
   return (
-    <Card role="alert" className="border-destructive/50">
+    <Card role="status">
       <CardHeader>
-        <CardTitle>Could not connect to Planeward</CardTitle>
-        <CardDescription className="break-words">
-          {error ?? "Unknown error."}
+        <CardTitle>Still loading</CardTitle>
+        <CardDescription>
+          This is taking longer than usual. Reload to try again.
         </CardDescription>
       </CardHeader>
+      <CardContent>
+        <Button variant="outline" onClick={() => window.location.reload()}>
+          Reload
+        </Button>
+      </CardContent>
     </Card>
   );
 }

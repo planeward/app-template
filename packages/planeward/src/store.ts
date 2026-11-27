@@ -1,3 +1,5 @@
+import pRetry, { type Options } from "p-retry";
+
 import type {
   AppAppearance,
   AppContext,
@@ -152,6 +154,44 @@ export function withViewerToken(
   const headers = new Headers(init?.headers);
   headers.set("Authorization", `Bearer ${token}`);
   return { ...init, headers };
+}
+
+/** Gateway errors a cold start or a deploy usually clears within a second. */
+const RETRYABLE_STATUSES = new Set([502, 503, 504]);
+
+class RetryableResponse extends Error {
+  constructor(readonly response: Response) {
+    super(`Retryable response: ${response.status}`);
+  }
+}
+
+/**
+ * `fetch`, retried twice for GET and HEAD on a network error or a 502/503/504.
+ * Other methods are sent once, since they may not be safe to repeat. After the
+ * last try a gateway response is returned as is, like a plain `fetch`.
+ */
+export async function fetchWithRetry(
+  send: () => Promise<Response>,
+  method = "GET",
+  retry: Options = { retries: 2, minTimeout: 300 }
+): Promise<Response> {
+  if (!["GET", "HEAD"].includes(method.toUpperCase())) return send();
+  try {
+    return await pRetry(
+      async () => {
+        const response = await send();
+        if (RETRYABLE_STATUSES.has(response.status)) {
+          throw new RetryableResponse(response);
+        }
+        return response;
+        // A caller's `init.signal` abort is final, not a network error.
+      },
+      { ...retry, shouldRetry: ({ error }) => error.name !== "AbortError" }
+    );
+  } catch (error) {
+    if (error instanceof RetryableResponse) return error.response;
+    throw error;
+  }
 }
 
 /**
